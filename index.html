@@ -1,0 +1,3769 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B1F19" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="El Códice Vivo" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/jpeg" href="./assets/logo_codice_vivo.jpeg" />
+  <link rel="apple-touch-icon" href="./assets/logo_codice_vivo.jpeg" />
+  <title>El Códice Vivo · Capítulo 1: Izamal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <style>
+    :root {
+      --crema: #FCF8F1;
+      --crema-suave: #F4EDE0;
+      --crema-borde: #E5D9C4;
+      --selva-nocturna: #0B1F19;
+      --selva-profunda: #102A22;
+      --selva-panel: #16372D;
+      --selva: #2D6A4F;
+      --selva-clara: #52B788;
+      --terracota: #B4432C;
+      --terracota-oscura: #8E3320;
+      --terracota-clara: #F08A72;
+      --oro: #D99B16;
+      --oro-brillo: #EBB844;
+      --oro-suave: #FDF3DC;
+      --anil: #1B4965;
+      --tinta: #1A2420;
+      --tinta-suave: #4A5A53;
+      --blanco: #FFFFFF;
+      --font-display: 'DM Serif Display', Georgia, 'Times New Roman', serif;
+      --font-sans: 'DM Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-card: 0 8px 24px rgba(11, 31, 25, 0.08);
+      --shadow-phone: 0 28px 70px rgba(4, 14, 11, 0.55), 0 0 0 1px rgba(235, 184, 68, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font-sans);
+      background: radial-gradient(circle at 18% 20%, #16372D 0%, #0B1F19 58%, #071410 100%);
+      color: var(--tinta);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ============================================================
+       DESKTOP STAGE (PROYECTOR / COLOQUIO) + MOBILE FULLSCREEN
+       ============================================================ */
+    .stage {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 44px;
+      padding: 24px;
+    }
+
+    .stage.solo-phone .presenter-panel {
+      display: none;
+    }
+
+    .presenter-panel {
+      width: 340px;
+      color: var(--crema);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .presenter-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .presenter-brand img {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1.5px solid rgba(235, 184, 68, 0.5);
+    }
+
+    .presenter-brand .kicker {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--oro-brillo);
+      font-weight: 700;
+    }
+
+    .presenter-brand h1 {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 400;
+      line-height: 1.1;
+      color: var(--crema);
+    }
+
+    .presenter-lead {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: rgba(252, 248, 241, 0.82);
+    }
+
+    .presenter-card {
+      background: rgba(22, 55, 45, 0.72);
+      border: 1px solid rgba(235, 184, 68, 0.22);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      backdrop-filter: blur(8px);
+    }
+
+    .presenter-card h2 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--oro-brillo);
+      margin-bottom: 10px;
+    }
+
+    .demo-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12.5px;
+      color: rgba(252, 248, 241, 0.9);
+    }
+
+    .demo-steps li {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      line-height: 1.4;
+    }
+
+    .demo-steps .dot-num {
+      color: var(--oro-brillo);
+      font-weight: 700;
+      min-width: 24px;
+    }
+
+    .presenter-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .ctrl-btn {
+      background: rgba(252, 248, 241, 0.08);
+      color: var(--crema);
+      border: 1px solid rgba(252, 248, 241, 0.18);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, transform 0.15s;
+      text-align: center;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(235, 184, 68, 0.18);
+      border-color: rgba(235, 184, 68, 0.55);
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.98);
+    }
+
+    .ctrl-btn.full {
+      grid-column: 1 / -1;
+    }
+
+    .ctrl-btn.accent {
+      background: var(--terracota);
+      border-color: var(--terracota-clara);
+      color: var(--blanco);
+    }
+
+    .ctrl-btn.accent:hover {
+      background: var(--terracota-oscura);
+    }
+
+    .solo-toggle-float {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 60;
+      display: none;
+      background: rgba(22, 55, 45, 0.9);
+      color: var(--crema);
+      border: 1px solid rgba(235, 184, 68, 0.4);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .stage.solo-phone .solo-toggle-float {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ============================================================
+       PHONE SHELL
+       ============================================================ */
+    .phone-frame {
+      width: 392px;
+      height: 824px;
+      max-height: calc(100vh - 36px);
+      background: var(--crema);
+      border-radius: 40px;
+      border: 8px solid #13251F;
+      box-shadow: var(--shadow-phone);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    /* Status bar */
+    .status-bar {
+      background: var(--selva-nocturna);
+      color: var(--crema);
+      padding: 10px 20px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+    }
+
+    .status-pill-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .offline-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(82, 183, 136, 0.18);
+      color: #8EE4B8;
+      border: 1px solid rgba(82, 183, 136, 0.45);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .offline-chip.is-airplane {
+      background: rgba(235, 184, 68, 0.22);
+      color: var(--oro-brillo);
+      border-color: var(--oro-brillo);
+    }
+
+    .offline-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* App Header */
+    .app-header {
+      background: var(--selva-nocturna);
+      color: var(--crema);
+      padding: 6px 18px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(235, 184, 68, 0.2);
+      flex-shrink: 0;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1px solid rgba(235, 184, 68, 0.5);
+    }
+
+    .header-title-wrap .eyebrow {
+      font-size: 9.5px;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--oro-brillo);
+      font-weight: 700;
+    }
+
+    .header-title-wrap .app-name {
+      font-family: var(--font-display);
+      font-size: 18px;
+      line-height: 1.1;
+      color: var(--crema);
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--selva-panel);
+      border: 1px solid rgba(252, 248, 241, 0.18);
+      border-radius: 999px;
+      padding: 2px;
+    }
+
+    .lang-toggle button {
+      background: transparent;
+      border: none;
+      color: rgba(252, 248, 241, 0.72);
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .lang-toggle button.active {
+      background: var(--oro-brillo);
+      color: var(--selva-nocturna);
+    }
+
+    /* Offline Banner */
+    .airplane-banner {
+      display: none;
+      background: #1B4965;
+      color: var(--crema);
+      padding: 7px 16px;
+      font-size: 11px;
+      font-weight: 600;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .airplane-banner.visible {
+      display: flex;
+    }
+
+    /* Main Scroll Viewport */
+    .app-viewport {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 16px 16px 24px;
+      scroll-behavior: smooth;
+      background: var(--crema);
+    }
+
+    .app-viewport::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .app-viewport::-webkit-scrollbar-thumb {
+      background: rgba(16, 42, 34, 0.18);
+      border-radius: 999px;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeSlide 0.25s ease-out;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ============================================================
+       TAB 1: CÓDICE (PASAPORTE DIGITAL)
+       ============================================================ */
+    .hero-card {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      min-height: 176px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 16px;
+      color: var(--crema);
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .hero-card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(11, 31, 25, 0.25) 0%, rgba(11, 31, 25, 0.88) 100%);
+    }
+
+    .hero-card-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      background: rgba(235, 184, 68, 0.22);
+      border: 1px solid rgba(235, 184, 68, 0.65);
+      color: var(--oro-brillo);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 7px;
+    }
+
+    .hero-card h2 {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 400;
+      line-height: 1.15;
+      margin-bottom: 6px;
+    }
+
+    .hero-progress-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: rgba(252, 248, 241, 0.9);
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      height: 7px;
+      background: rgba(252, 248, 241, 0.22);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--oro) 0%, var(--oro-brillo) 100%);
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin: 18px 0 10px;
+    }
+
+    .section-head h3 {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 400;
+      color: var(--selva-nocturna);
+    }
+
+    .section-head span {
+      font-size: 11.5px;
+      color: var(--tinta-suave);
+      font-weight: 600;
+    }
+
+    /* Pliegue Cards */
+    .pliegues-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .pliegue-card {
+      background: var(--blanco);
+      border: 1px solid var(--crema-borde);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 62px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.16s, border-color 0.2s, box-shadow 0.2s;
+      text-align: left;
+      width: 100%;
+      font-family: inherit;
+    }
+
+    .pliegue-card:hover {
+      border-color: var(--oro);
+      box-shadow: 0 6px 18px rgba(11, 31, 25, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .pliegue-card.stamped {
+      background: linear-gradient(135deg, #FFFFFF 0%, #FDF8EC 100%);
+      border-color: rgba(217, 155, 22, 0.55);
+    }
+
+    .pliegue-thumb {
+      width: 62px;
+      height: 62px;
+      border-radius: 11px;
+      object-fit: cover;
+      border: 1px solid var(--crema-borde);
+    }
+
+    .pliegue-meta {
+      min-width: 0;
+    }
+
+    .mayan-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 3px;
+    }
+
+    .mayan-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--terracota);
+    }
+
+    .mayan-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--terracota);
+      margin-left: 4px;
+    }
+
+    .pliegue-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      color: var(--selva-nocturna);
+      line-height: 1.18;
+      margin-bottom: 2px;
+    }
+
+    .pliegue-sub {
+      font-size: 11.5px;
+      color: var(--tinta-suave);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stamp-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px dashed var(--crema-borde);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--tinta-suave);
+      text-transform: uppercase;
+      flex-shrink: 0;
+      transition: all 0.3s;
+    }
+
+    .pliegue-card.stamped .stamp-badge {
+      border: 2px solid var(--terracota);
+      background: rgba(180, 67, 44, 0.09);
+      color: var(--terracota);
+      transform: rotate(-10deg);
+      box-shadow: inset 0 0 0 2px rgba(180, 67, 44, 0.14);
+    }
+
+    /* Completion Diploma Banner */
+    .diploma-banner {
+      display: none;
+      margin-top: 14px;
+      background: linear-gradient(135deg, var(--selva-nocturna) 0%, var(--selva-panel) 100%);
+      color: var(--crema);
+      border: 1.5px solid var(--oro-brillo);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      text-align: center;
+      animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .diploma-banner.visible {
+      display: block;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .diploma-banner .kicker {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--oro-brillo);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .diploma-banner h4 {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 400;
+      margin-bottom: 5px;
+    }
+
+    .diploma-banner p {
+      font-size: 12px;
+      color: rgba(252, 248, 241, 0.85);
+      line-height: 1.45;
+    }
+
+    /* Roadmap Collection */
+    .chapters-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .chapter-chip {
+      background: var(--crema-suave);
+      border: 1px solid var(--crema-borde);
+      border-radius: var(--radius-sm);
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .chapter-chip.active {
+      background: var(--selva-nocturna);
+      border-color: var(--oro);
+      color: var(--crema);
+    }
+
+    .chapter-chip .yr {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--oro);
+      letter-spacing: 0.06em;
+    }
+
+    .chapter-chip .dest {
+      font-family: var(--font-display);
+      font-size: 13.5px;
+      margin: 2px 0;
+    }
+
+    .chapter-chip .st {
+      font-size: 10px;
+      opacity: 0.8;
+    }
+
+    /* ============================================================
+       TAB 2: RUTA (MAPA DE IZAMAL + AFORO)
+       ============================================================ */
+    .aforo-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #E9F6EF;
+      border: 1px solid #A7DEC0;
+      color: #154730;
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      margin-bottom: 14px;
+      font-size: 12px;
+    }
+
+    .aforo-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 600;
+    }
+
+    .pulse-green {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #2D6A4F;
+      box-shadow: 0 0 0 4px rgba(45, 106, 79, 0.22);
+      flex-shrink: 0;
+    }
+
+    .map-card {
+      background: var(--selva-nocturna);
+      border-radius: var(--radius-lg);
+      padding: 10px;
+      border: 1px solid rgba(235, 184, 68, 0.3);
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .map-mode-badge {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      z-index: 450;
+      background: rgba(11, 31, 25, 0.88);
+      color: var(--oro-brillo);
+      border: 1px solid rgba(235, 184, 68, 0.45);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 10px;
+      font-weight: 700;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+    }
+
+    .leaflet-map-container {
+      width: 100%;
+      height: 256px;
+      border-radius: 13px;
+      overflow: hidden;
+      background: #102A22;
+      z-index: 1;
+    }
+
+    .leaflet-map-container.hidden {
+      display: none;
+    }
+
+    .svg-map-fallback {
+      display: none;
+      width: 100%;
+    }
+
+    .svg-map-fallback.visible {
+      display: block;
+    }
+
+    .svg-map-fallback svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 13px;
+    }
+
+    .izamal-pin-icon {
+      background: transparent;
+      border: none;
+    }
+
+    .izamal-pin-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--terracota);
+      color: var(--crema);
+      border: 2.5px solid var(--crema);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 3px 10px rgba(11, 31, 25, 0.45);
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .izamal-pin-dot.active {
+      background: var(--oro);
+      color: var(--selva-nocturna);
+      transform: scale(1.18);
+      box-shadow: 0 0 0 5px rgba(217, 155, 22, 0.35), 0 4px 12px rgba(11, 31, 25, 0.5);
+    }
+
+    .leaflet-control-attribution {
+      font-size: 9px !important;
+      background: rgba(252, 248, 241, 0.85) !important;
+    }
+
+    .map-pin {
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .map-pin:hover circle.pin-bg {
+      fill: #EBB844;
+    }
+
+    .route-detail-card {
+      background: var(--blanco);
+      border: 1px solid var(--crema-borde);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .route-detail-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .route-detail-card h3 {
+      font-family: var(--font-display);
+      font-size: 19px;
+      color: var(--selva-nocturna);
+      font-weight: 400;
+    }
+
+    .walk-chip {
+      background: var(--oro-suave);
+      color: #7A5305;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .route-detail-card p {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--tinta-suave);
+      margin-bottom: 12px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: var(--selva-nocturna);
+      color: var(--crema);
+      border: none;
+      border-radius: 11px;
+      padding: 11px 14px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: var(--selva);
+    }
+
+    .btn-terracota {
+      flex: 1;
+      background: var(--terracota);
+      color: var(--blanco);
+      border: none;
+      border-radius: 11px;
+      padding: 11px 14px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-terracota:hover {
+      background: var(--terracota-oscura);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--selva-nocturna);
+      border: 1.5px solid var(--crema-borde);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--selva-nocturna);
+    }
+
+    /* ============================================================
+       TAB 3: MINIJUEGO RA — LENTE DE LUZ SOLAR (GLIFOS OCULTOS)
+       ============================================================ */
+    .ar-stage {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      height: 410px;
+      background: #0B1F19;
+      border: 1.5px solid rgba(235, 184, 68, 0.45);
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-card);
+      touch-action: none;
+      user-select: none;
+      cursor: crosshair;
+      --lx: 50%;
+      --ly: 62%;
+      --lens-r: 58px;
+    }
+
+    .ar-bg-img, .ar-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    .ar-video {
+      display: none;
+    }
+
+    .ar-video.active {
+      display: block;
+    }
+
+    /* Velo oscuro de penumbra que se ilumina con la Lente Solar y por zonas capturadas */
+    .ar-shadow-veil {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      pointer-events: none;
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ar-stage.all-found .ar-shadow-veil {
+      opacity: 0;
+    }
+
+    /* Capa del pasado (hace 2,500 años) revelada dentro de la lente y en cada zona capturada */
+    .ar-past-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .ar-overlay-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .solar-zone-circle {
+      transition: r 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ar-hud-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    .ar-hud-top > * {
+      pointer-events: auto;
+    }
+
+    .ar-badge {
+      background: rgba(11, 31, 25, 0.88);
+      color: var(--oro-brillo);
+      border: 1px solid rgba(235, 184, 68, 0.55);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 10.5px;
+      font-weight: 700;
+      backdrop-filter: blur(4px);
+    }
+
+    .ar-cam-btn {
+      background: rgba(11, 31, 25, 0.88);
+      color: var(--crema);
+      border: 1px solid rgba(252, 248, 241, 0.35);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Indicador de proximidad (Frío -> Tibio -> ¡Aquí!) */
+    .radar-pill {
+      position: absolute;
+      top: 44px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 8;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(11, 31, 25, 0.88);
+      color: rgba(252, 248, 241, 0.9);
+      border: 1px solid rgba(252, 248, 241, 0.25);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+    }
+
+    .radar-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #8EE4B8;
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+
+    .radar-pill.warm {
+      border-color: rgba(235, 184, 68, 0.6);
+      color: var(--oro-brillo);
+    }
+
+    .radar-pill.warm .radar-dot {
+      background: var(--oro-brillo);
+      box-shadow: 0 0 8px var(--oro-brillo);
+    }
+
+    .radar-pill.hot {
+      background: rgba(180, 67, 44, 0.92);
+      border-color: #FFE082;
+      color: var(--blanco);
+    }
+
+    .radar-pill.hot .radar-dot {
+      background: #FFE082;
+      box-shadow: 0 0 10px #FFE082;
+    }
+
+    /* Glifos ocultos sobre la piedra (solo visibles al iluminarlos con la lente) */
+    .hidden-glyph {
+      position: absolute;
+      z-index: 4;
+      width: 54px;
+      height: 54px;
+      transform: translate(-50%, -50%) scale(0.85);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s, transform 0.25s;
+    }
+
+    .hidden-glyph svg {
+      width: 34px;
+      height: 34px;
+      filter: drop-shadow(0 0 10px rgba(255, 224, 130, 0.9));
+    }
+
+    .hidden-glyph.glimpse {
+      opacity: 0.28;
+      transform: translate(-50%, -50%) scale(0.92);
+    }
+
+    .hidden-glyph.revealed {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1.08);
+      background: radial-gradient(circle, rgba(255, 224, 130, 0.35) 0%, rgba(217, 155, 22, 0.08) 70%, transparent 100%);
+    }
+
+    .hidden-glyph.found {
+      opacity: 0.92;
+      transform: translate(-50%, -50%) scale(0.82);
+      background: rgba(11, 31, 25, 0.72);
+      border: 1.5px solid #FFE082;
+      box-shadow: 0 0 14px rgba(235, 184, 68, 0.55);
+    }
+
+    /* Lente de Luz Solar arrastrable */
+    .solar-lens {
+      position: absolute;
+      left: var(--lx);
+      top: var(--ly);
+      width: 118px;
+      height: 118px;
+      transform: translate(-50%, -50%);
+      z-index: 6;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .solar-lens-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2.5px solid rgba(255, 224, 130, 0.92);
+      box-shadow: 0 0 22px rgba(235, 184, 68, 0.55), inset 0 0 24px rgba(255, 224, 130, 0.22);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .solar-lens.warm .solar-lens-ring {
+      border-color: #FFE082;
+      box-shadow: 0 0 28px rgba(235, 184, 68, 0.82), inset 0 0 26px rgba(255, 224, 130, 0.28);
+    }
+
+    .solar-lens.locking .solar-lens-ring {
+      border-color: #FFFFFF;
+      box-shadow: 0 0 34px rgba(255, 224, 130, 1), inset 0 0 32px rgba(255, 224, 130, 0.42);
+    }
+
+    .solar-lens-progress {
+      position: absolute;
+      inset: -6px;
+      width: 130px;
+      height: 130px;
+      transform: rotate(-90deg);
+    }
+
+    .solar-lens-progress circle {
+      fill: none;
+      stroke: #FFE082;
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-dasharray: 377;
+      stroke-dashoffset: 377;
+    }
+
+    .solar-lens-crosshair {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 224, 130, 0.85);
+      opacity: 0.7;
+    }
+
+    /* Explosión de partículas al descifrar glifo */
+    .ar-burst {
+      position: absolute;
+      z-index: 9;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      width: 10px;
+      height: 10px;
+    }
+
+    .ar-burst span {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #FFE082;
+      box-shadow: 0 0 8px #D99B16;
+      animation: burstFly 0.65s ease-out forwards;
+    }
+
+    @keyframes burstFly {
+      0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.15); opacity: 0; }
+    }
+
+    .ar-info-float {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 8px;
+      z-index: 8;
+      background: rgba(11, 31, 25, 0.9);
+      color: var(--crema);
+      border: 1px solid rgba(235, 184, 68, 0.42);
+      border-radius: 11px;
+      padding: 7px 11px;
+      backdrop-filter: blur(6px);
+      pointer-events: auto;
+    }
+
+    .ar-info-float h4 {
+      font-family: var(--font-display);
+      font-size: 13.5px;
+      color: var(--oro-brillo);
+      font-weight: 400;
+      margin-bottom: 1px;
+    }
+
+    .ar-info-float p {
+      font-size: 10.5px;
+      line-height: 1.32;
+      color: rgba(252, 248, 241, 0.88);
+    }
+
+    /* Vitrina de Glifos */
+    .vitrina-card {
+      background: var(--blanco);
+      border: 1px solid var(--crema-borde);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+    }
+
+    .vitrina-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .vitrina-head h4 {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 400;
+      color: var(--selva-nocturna);
+    }
+
+    .vitrina-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .vitrina-count {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--selva);
+      background: #E9F6EF;
+      border-radius: 999px;
+      padding: 3px 8px;
+    }
+
+    .vitrina-reset {
+      background: transparent;
+      border: 1px solid var(--crema-borde);
+      color: var(--tinta-suave);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .vitrina-reset:hover {
+      border-color: var(--terracota);
+      color: var(--terracota);
+    }
+
+    .vitrina-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .vitrina-slot {
+      background: var(--crema);
+      border: 1px dashed var(--crema-borde);
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.22s;
+    }
+
+    .vitrina-slot .slot-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(11, 31, 25, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.35;
+      filter: grayscale(1);
+    }
+
+    .vitrina-slot .slot-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .vitrina-slot .slot-name {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--tinta-suave);
+      line-height: 1.25;
+    }
+
+    .vitrina-slot.unlocked {
+      background: linear-gradient(145deg, #FFFFFF 0%, var(--oro-suave) 100%);
+      border: 1.5px solid var(--oro);
+      box-shadow: 0 4px 12px rgba(217, 155, 22, 0.16);
+    }
+
+    .vitrina-slot.unlocked .slot-icon {
+      background: var(--selva-nocturna);
+      opacity: 1;
+      filter: none;
+    }
+
+    .vitrina-slot.unlocked .slot-name {
+      color: var(--selva-nocturna);
+    }
+
+    .vitrina-complete {
+      display: none;
+      margin-top: 10px;
+      background: var(--selva-nocturna);
+      color: var(--oro-brillo);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .vitrina-complete.visible {
+      display: block;
+    }
+
+    /* ============================================================
+       TAB 4: MI PASE (CREDENCIAL LIMPIA + QR REALISTA)
+       ============================================================ */
+    .tier-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--crema-suave);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--crema-borde);
+      margin-bottom: 14px;
+    }
+
+    .tier-btn {
+      background: transparent;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 6px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--tinta-suave);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tier-btn.active {
+      background: var(--selva-nocturna);
+      color: var(--oro-brillo);
+    }
+
+    .pass-ticket {
+      background: linear-gradient(155deg, var(--selva-nocturna) 0%, var(--selva-panel) 100%);
+      color: var(--crema);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      border: 1.5px solid rgba(235, 184, 68, 0.45);
+      box-shadow: var(--shadow-card);
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pass-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .pass-top .kicker {
+      font-size: 10px;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--oro-brillo);
+      font-weight: 700;
+    }
+
+    .pass-top h3 {
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 400;
+    }
+
+    .pass-price {
+      text-align: right;
+    }
+
+    .pass-price .amt {
+      font-family: var(--font-display);
+      font-size: 24px;
+      color: var(--oro-brillo);
+      line-height: 1;
+    }
+
+    .pass-price .sub {
+      font-size: 10px;
+      color: rgba(252, 248, 241, 0.75);
+    }
+
+    .qr-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(252, 248, 241, 0.07);
+      border: 1px solid rgba(252, 248, 241, 0.14);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .qr-box {
+      width: 98px;
+      height: 98px;
+      background: var(--blanco);
+      border-radius: 10px;
+      padding: 5px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .qr-meta {
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: rgba(252, 248, 241, 0.88);
+    }
+
+    .qr-meta strong {
+      color: var(--crema);
+      display: block;
+      font-size: 13px;
+      margin-bottom: 2px;
+    }
+
+    /* ============================================================
+       BOTTOM NAVIGATION
+       ============================================================ */
+    .bottom-nav {
+      background: var(--blanco);
+      border-top: 1px solid var(--crema-borde);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 7px 6px 10px;
+      flex-shrink: 0;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--tinta-suave);
+      cursor: pointer;
+      padding: 4px 2px;
+      border-radius: 10px;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .nav-btn svg {
+      width: 21px;
+      height: 21px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-btn.active {
+      color: var(--selva-nocturna);
+      background: var(--oro-suave);
+    }
+
+    /* ============================================================
+       PLIEGUE DETAIL SHEET (MODAL INSIDE PHONE)
+       ============================================================ */
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 31, 25, 0.65);
+      z-index: 30;
+      display: none;
+      align-items: flex-end;
+      backdrop-filter: blur(2px);
+    }
+
+    .sheet-backdrop.open {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-height: 88%;
+      background: var(--crema);
+      border-radius: 24px 24px 0 0;
+      overflow-y: auto;
+      padding: 16px 18px 22px;
+      animation: slideUp 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .sheet-handle {
+      width: 42px;
+      height: 4px;
+      background: var(--crema-borde);
+      border-radius: 999px;
+      margin: 0 auto 12px;
+    }
+
+    .sheet-hero {
+      width: 100%;
+      height: 165px;
+      border-radius: 14px;
+      object-fit: cover;
+      margin-bottom: 12px;
+    }
+
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .sheet-close {
+      background: var(--crema-suave);
+      border: 1px solid var(--crema-borde);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+      color: var(--selva-nocturna);
+      flex-shrink: 0;
+    }
+
+    .sheet h3 {
+      font-family: var(--font-display);
+      font-size: 22px;
+      color: var(--selva-nocturna);
+      font-weight: 400;
+      line-height: 1.15;
+    }
+
+    .guardian-tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--selva);
+      margin-bottom: 10px;
+    }
+
+    .sheet-desc {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--tinta);
+      margin-bottom: 12px;
+    }
+
+    /* Info box: Cómo llegar + Horario */
+    .sheet-info-box {
+      background: var(--blanco);
+      border: 1px solid var(--crema-borde);
+      border-radius: 13px;
+      padding: 11px 12px;
+      margin-bottom: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .sheet-info-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+    }
+
+    .sheet-info-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--oro-suave);
+      color: #8A5D06;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .sheet-info-icon svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .sheet-info-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--selva);
+      margin-bottom: 1px;
+    }
+
+    .sheet-info-val {
+      font-size: 12px;
+      line-height: 1.38;
+      color: var(--tinta);
+    }
+
+    /* ============================================================
+       QR SCANNER MODAL (SELLADO MEDIANTE LECTURA DE QR)
+       ============================================================ */
+    .qr-scanner-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(7, 20, 16, 0.88);
+      z-index: 40;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      backdrop-filter: blur(4px);
+    }
+
+    .qr-scanner-backdrop.open {
+      display: flex;
+    }
+
+    .qr-scanner-modal {
+      width: 100%;
+      background: var(--selva-nocturna);
+      color: var(--crema);
+      border: 1.5px solid rgba(235, 184, 68, 0.45);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      animation: popIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .qr-scanner-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .qr-scanner-head .kicker {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--oro-brillo);
+    }
+
+    .qr-scanner-head h4 {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 400;
+      color: var(--crema);
+      line-height: 1.15;
+    }
+
+    .qr-scanner-close {
+      background: rgba(252, 248, 241, 0.1);
+      border: 1px solid rgba(252, 248, 241, 0.22);
+      color: var(--crema);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 17px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .qr-viewfinder {
+      position: relative;
+      width: 100%;
+      height: 220px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #16372D 0%, #081712 100%);
+      border: 1px solid rgba(235, 184, 68, 0.32);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-cam-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .qr-cam-video.active {
+      display: block;
+    }
+
+    .qr-frame-box {
+      position: relative;
+      z-index: 2;
+      width: 146px;
+      height: 146px;
+    }
+
+    .qr-corner {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-color: var(--oro-brillo);
+      border-style: solid;
+      border-width: 0;
+      transition: border-color 0.25s;
+    }
+
+    .qr-corner.tl { top: 0; left: 0; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 6px; }
+    .qr-corner.tr { top: 0; right: 0; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 6px; }
+    .qr-corner.bl { bottom: 0; left: 0; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 6px; }
+    .qr-corner.br { bottom: 0; right: 0; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 6px; }
+
+    .qr-laser {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      top: 12px;
+      height: 2.5px;
+      background: linear-gradient(90deg, transparent 0%, #EBB844 25%, #FFE082 50%, #EBB844 75%, transparent 100%);
+      box-shadow: 0 0 12px #EBB844;
+      border-radius: 999px;
+      animation: qrScanMove 2.1s ease-in-out infinite;
+    }
+
+    @keyframes qrScanMove {
+      0%, 100% { top: 14px; }
+      50% { top: 128px; }
+    }
+
+    .qr-viewfinder.validated .qr-corner {
+      border-color: #52B788;
+    }
+
+    .qr-viewfinder.validated .qr-laser {
+      background: #52B788;
+      box-shadow: 0 0 16px #52B788;
+      animation: none;
+      top: 72px;
+    }
+
+    .qr-check-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      background: rgba(11, 31, 25, 0.78);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: #8EE4B8;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .qr-viewfinder.validated .qr-check-overlay {
+      display: flex;
+    }
+
+    .qr-check-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--selva);
+      color: var(--blanco);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 0 0 8px rgba(82, 183, 136, 0.25);
+    }
+
+    .qr-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(252, 248, 241, 0.07);
+      border: 1px solid rgba(252, 248, 241, 0.14);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11px;
+      color: rgba(252, 248, 241, 0.85);
+      margin-bottom: 12px;
+    }
+
+    .qr-code-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10.5px;
+      color: var(--oro-brillo);
+      font-weight: 700;
+    }
+
+    .qr-scanner-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-qr-cam {
+      background: rgba(252, 248, 241, 0.08);
+      color: var(--crema);
+      border: 1px solid rgba(252, 248, 241, 0.24);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-qr-cam:hover {
+      border-color: var(--oro-brillo);
+    }
+
+    /* Audio Story Box */
+    .audio-box {
+      background: var(--selva-nocturna);
+      color: var(--crema);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .audio-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .play-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--oro-brillo);
+      color: var(--selva-nocturna);
+      border: none;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .audio-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .audio-meta .title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--crema);
+    }
+
+    .audio-meta .sub {
+      font-size: 10.5px;
+      color: rgba(252, 248, 241, 0.72);
+    }
+
+    .wave-bars {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      height: 20px;
+    }
+
+    .wave-bars span {
+      width: 3px;
+      height: 7px;
+      background: var(--oro-brillo);
+      border-radius: 2px;
+      transition: height 0.2s;
+    }
+
+    .audio-box.playing .wave-bars span {
+      animation: eq 0.7s ease-in-out infinite alternate;
+    }
+
+    .audio-box.playing .wave-bars span:nth-child(2) { animation-delay: 0.15s; }
+    .audio-box.playing .wave-bars span:nth-child(3) { animation-delay: 0.3s; }
+    .audio-box.playing .wave-bars span:nth-child(4) { animation-delay: 0.1s; }
+
+    @keyframes eq {
+      from { height: 5px; }
+      to { height: 20px; }
+    }
+
+    .transcript-box {
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(252, 248, 241, 0.15);
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: rgba(252, 248, 241, 0.88);
+      font-style: italic;
+    }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      top: 66px;
+      left: 16px;
+      right: 16px;
+      z-index: 45;
+      background: var(--selva-nocturna);
+      color: var(--crema);
+      border: 1px solid var(--oro-brillo);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(-10px);
+      pointer-events: none;
+      transition: all 0.28s;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ============================================================
+       RESPONSIVE: FULL MOBILE MODE
+       ============================================================ */
+    @media (max-width: 960px) {
+      .presenter-panel {
+        display: none;
+      }
+    }
+
+    @media (max-width: 520px) {
+      html, body {
+        background: var(--selva-nocturna);
+      }
+      .stage {
+        padding: 0;
+        min-height: 100vh;
+        min-height: 100dvh;
+      }
+      .phone-frame {
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        max-height: none;
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+      }
+      .status-bar {
+        padding-top: max(8px, env(safe-area-inset-top));
+        justify-content: flex-end;
+      }
+      #clock {
+        display: none;
+      }
+      .bottom-nav {
+        padding-bottom: max(10px, env(safe-area-inset-bottom));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <button class="solo-toggle-float" id="btn-show-panel" type="button">Mostrar guía de demo</button>
+
+    <!-- ==========================================================
+         PANEL DE PRESENTADOR (SOLO ESCRITORIO / COLOQUIO)
+         ========================================================== -->
+    <aside class="presenter-panel" aria-label="Guía rápida para demostración en vivo">
+      <div class="presenter-brand">
+        <img src="assets/logo_codice_vivo.jpeg" alt="Logo El Códice Vivo" />
+        <div>
+          <div class="kicker">Prototipo Funcional · MVP</div>
+          <h1>El Códice Vivo</h1>
+        </div>
+      </div>
+
+      <p class="presenter-lead">
+        Esta aplicación web corre directo en el navegador del turista, sin descargas de tiendas y <strong>sin necesidad de internet</strong> al llegar a Izamal.
+      </p>
+
+      <div class="presenter-card">
+        <h2>Ruta sugerida de demo (60 s)</h2>
+        <ol class="demo-steps">
+          <li><span class="dot-num">•</span><span>Abre un <strong>Pliegue</strong>, revisa cómo llegar y horario, reproduce el audio-relato y <strong>escanea el QR del Guardián</strong>.</span></li>
+          <li><span class="dot-num">••</span><span>Pasa a <strong>Ruta</strong> para ver el <strong>mapa real de Izamal</strong> y activa <strong>Sin internet</strong> para probar el respaldo local.</span></li>
+          <li><span class="dot-num">•••</span><span>Entra al <strong>Minijuego</strong>, arrastra la <strong>Lente Solar</strong> sobre la penumbra e ilumina Kinich Kakmó descifrando los 3 glifos.</span></li>
+          <li><span class="dot-num">••••</span><span>Muestra <strong>Mi Pase</strong> con el código QR de verificación y el botón de contacto por WhatsApp Business.</span></li>
+        </ol>
+      </div>
+
+      <div class="presenter-card">
+        <h2>Controles de escenario</h2>
+        <div class="presenter-controls">
+          <button class="ctrl-btn" id="ctrl-offline" type="button">Simular sin señal</button>
+          <button class="ctrl-btn" id="ctrl-stamp-all" type="button">Completar 4 sellos</button>
+          <button class="ctrl-btn" id="ctrl-reset" type="button">Reiniciar demo</button>
+          <button class="ctrl-btn" id="ctrl-solo" type="button">Solo teléfono</button>
+          <button class="ctrl-btn accent full" id="ctrl-goto-ar" type="button">Abrir Minijuego RA Kinich Kakmó</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==========================================================
+         DISPOSITIVO MÓVIL INTERACTIVO (WEBAPP MVP)
+         ========================================================== -->
+    <main class="phone-frame" aria-label="Aplicación móvil El Códice Vivo">
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+      <!-- Barra de estado simulada -->
+      <div class="status-bar">
+        <span id="clock">16:45</span>
+        <div class="status-pill-group">
+          <button class="offline-chip" id="btn-offline-chip" type="button" title="Alternar modo sin internet">
+            <span class="offline-dot"></span>
+            <span data-i18n="offlineReady">Guardado sin internet ✓</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Encabezado de marca -->
+      <header class="app-header">
+        <div class="header-left">
+          <img class="header-logo" src="assets/logo_codice_vivo.jpeg" alt="El Códice Vivo" />
+          <div class="header-title-wrap">
+            <div class="eyebrow" data-i18n="chapterEyebrow">CAPÍTULO 01 · IZAMAL</div>
+            <div class="app-name">El Códice Vivo</div>
+          </div>
+        </div>
+        <div class="lang-toggle" role="group" aria-label="Idioma">
+          <button type="button" id="lang-es" class="active">ES</button>
+          <button type="button" id="lang-en">EN</button>
+        </div>
+      </header>
+
+      <!-- Aviso de modo avión simulado -->
+      <div class="airplane-banner" id="airplane-banner">
+        <span data-i18n="airplaneMsg">Modo sin señal activo · 12.4 MB locales en uso</span>
+        <span>100% ✓</span>
+      </div>
+
+      <!-- Contenido principal -->
+      <div class="app-viewport" id="viewport">
+
+        <!-- ========================================================
+             TAB 1: CÓDICE (PASAPORTE DIGITAL)
+             ======================================================== -->
+        <section class="tab-panel active" id="tab-codice" aria-label="Pasaporte del Códice">
+          <div class="hero-card">
+            <img src="assets/hero_izamal_atardecer.jpg" alt="Atardecer en Izamal, Yucatán" />
+            <div class="hero-card-content">
+              <span class="hero-tag" data-i18n="heroTag">PASAPORTE COLECCIONABLE</span>
+              <h2 data-i18n="heroTitle">La Ciudad de las Tres Culturas</h2>
+              <div class="hero-progress-row">
+                <span id="progress-text">0 de 4 sellos coleccionados</span>
+                <strong id="progress-pct">0%</strong>
+              </div>
+              <div class="progress-track" aria-hidden="true">
+                <div class="progress-fill" id="progress-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-head">
+            <h3 data-i18n="fourFoldsTitle">Los 4 Pliegues de Izamal</h3>
+            <span data-i18n="tapToOpen">Toca para abrir</span>
+          </div>
+
+          <div class="pliegues-list" id="pliegues-list"></div>
+
+          <div class="diploma-banner" id="diploma-banner">
+            <div class="kicker" data-i18n="diplomaKicker">CAPÍTULO 01 COMPLETADO</div>
+            <h4 data-i18n="diplomaTitle">¡Eres Guardián de Izamal!</h4>
+            <p data-i18n="diplomaDesc">Desbloqueaste 15% de beneficio coleccionable para el Capítulo 02 (Uxmal & Ruta Puuc, 2028).</p>
+          </div>
+
+          <div class="section-head">
+            <h3 data-i18n="collectionTitle">Colección Yucatán</h3>
+            <span>2027 – 2029</span>
+          </div>
+
+          <div class="chapters-strip">
+            <div class="chapter-chip active">
+              <div class="yr">2027</div>
+              <div class="dest">Izamal</div>
+              <div class="st" id="cap1-status" data-i18n="capActive">En curso</div>
+            </div>
+            <div class="chapter-chip">
+              <div class="yr">2028</div>
+              <div class="dest">Uxmal</div>
+              <div class="st" data-i18n="capSoon">Próximo</div>
+            </div>
+            <div class="chapter-chip">
+              <div class="yr">2029</div>
+              <div class="dest">Valladolid</div>
+              <div class="st" data-i18n="capSoon">Próximo</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================
+             TAB 2: RUTA (MAPA REAL DE IZAMAL + RESPALDO LOCAL)
+             ======================================================== -->
+        <section class="tab-panel" id="tab-ruta" aria-label="Mapa de ruta en Izamal">
+          <div class="map-card">
+            <span class="map-mode-badge" id="map-mode-badge" data-i18n="mapModeLive">Mapa real · Izamal</span>
+
+            <!-- Mapa interactivo real de Izamal (Leaflet + OpenStreetMap) -->
+            <div class="leaflet-map-container" id="izamal-leaflet-map" aria-label="Mapa real del centro de Izamal, Yucatán"></div>
+
+            <!-- Respaldo vectorial fiel de calles del centro de Izamal (modo sin señal) -->
+            <div class="svg-map-fallback" id="izamal-svg-fallback">
+              <svg viewBox="0 0 340 256" role="img" aria-label="Mapa local de calles del centro de Izamal">
+                <rect width="340" height="256" rx="13" fill="#102A22" />
+
+                <!-- Retícula fiel de calles del centro de Izamal -->
+                <g stroke="rgba(252,248,241,0.14)" stroke-width="5" stroke-linecap="round">
+                  <!-- Calles E-O (27, 29, 31, 33) -->
+                  <line x1="16" y1="54" x2="324" y2="54" />
+                  <line x1="16" y1="104" x2="324" y2="104" />
+                  <line x1="16" y1="154" x2="324" y2="154" />
+                  <line x1="16" y1="204" x2="324" y2="204" />
+                  <!-- Calles N-S (32, 30, 28, 26) -->
+                  <line x1="68" y1="16" x2="68" y2="240" />
+                  <line x1="138" y1="16" x2="138" y2="240" />
+                  <line x1="208" y1="16" x2="208" y2="240" />
+                  <line x1="278" y1="16" x2="278" y2="240" />
+                </g>
+
+                <!-- Nombres de calles reales -->
+                <g fill="rgba(252,248,241,0.48)" font-size="8" font-family="DM Sans, sans-serif" font-weight="600">
+                  <text x="22" y="48">Calle 27</text>
+                  <text x="22" y="148">Calle 31</text>
+                  <text x="142" y="236">Calle 30</text>
+                  <text x="212" y="236">Calle 28</text>
+                </g>
+
+                <!-- Parque Itzamná y Atrio del Convento -->
+                <rect x="148" y="114" width="52" height="32" rx="6" fill="rgba(82,183,136,0.22)" stroke="rgba(82,183,136,0.45)" stroke-width="1" />
+                <text x="174" y="133" text-anchor="middle" fill="rgba(252,248,241,0.78)" font-size="7.5" font-family="DM Sans, sans-serif" font-weight="700">PARQUE</text>
+
+                <!-- Ruta dorada punteada entre las 4 paradas reales -->
+                <path d="M 272 198 L 122 162 L 176 54 L 182 142"
+                      fill="none" stroke="#EBB844" stroke-width="2.5" stroke-dasharray="6 5" stroke-linecap="round" stroke-linejoin="round" />
+
+                <!-- Pin 1: Oficio (San Román / Calle 31 SE) -->
+                <g class="map-pin" data-pin="0" tabindex="0" role="button" aria-label="Estación 1: El Oficio Vivo">
+                  <circle cx="272" cy="198" r="18" fill="rgba(235,184,68,0.18)" />
+                  <circle class="pin-bg" cx="272" cy="198" r="12" fill="#B4432C" stroke="#FCF8F1" stroke-width="2" />
+                  <text x="272" y="202" text-anchor="middle" fill="#FCF8F1" font-size="11" font-weight="700">1</text>
+                  <text x="272" y="224" text-anchor="middle" fill="#FCF8F1" font-size="9" font-weight="600">San Román</text>
+                </g>
+
+                <!-- Pin 2: Fogón (Calle 30 / Mercado SO) -->
+                <g class="map-pin" data-pin="1" tabindex="0" role="button" aria-label="Estación 2: El Fogón Secreto">
+                  <circle cx="122" cy="162" r="18" fill="rgba(235,184,68,0.18)" />
+                  <circle class="pin-bg" cx="122" cy="162" r="12" fill="#B4432C" stroke="#FCF8F1" stroke-width="2" />
+                  <text x="122" y="166" text-anchor="middle" fill="#FCF8F1" font-size="11" font-weight="700">2</text>
+                  <text x="92" y="185" text-anchor="middle" fill="#FCF8F1" font-size="9" font-weight="600">Fogón · C.30</text>
+                </g>
+
+                <!-- Pin 3: Kinich Kakmó (Norte, Calle 27) -->
+                <g class="map-pin" data-pin="2" tabindex="0" role="button" aria-label="Estación 3: Kinich Kakmó Minijuego">
+                  <circle cx="176" cy="54" r="20" fill="rgba(235,184,68,0.28)" />
+                  <circle class="pin-bg" cx="176" cy="54" r="13" fill="#D99B16" stroke="#FCF8F1" stroke-width="2" />
+                  <text x="176" y="58" text-anchor="middle" fill="#0B1F19" font-size="11" font-weight="800">3</text>
+                  <text x="176" y="33" text-anchor="middle" fill="#EBB844" font-size="9.5" font-weight="700">Kinich Kakmó</text>
+                </g>
+
+                <!-- Pin 4: Convento de San Antonio de Padua (Centro) -->
+                <g class="map-pin" data-pin="3" tabindex="0" role="button" aria-label="Estación 4: La Noche Dorada">
+                  <circle cx="182" cy="142" r="18" fill="rgba(235,184,68,0.18)" />
+                  <circle class="pin-bg" cx="182" cy="142" r="12" fill="#B4432C" stroke="#FCF8F1" stroke-width="2" />
+                  <text x="182" y="146" text-anchor="middle" fill="#FCF8F1" font-size="11" font-weight="700">4</text>
+                  <text x="234" y="145" text-anchor="middle" fill="#FCF8F1" font-size="9" font-weight="600">Convento</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <div class="route-detail-card" id="route-detail-card">
+            <div class="route-detail-top">
+              <div>
+                <div class="mayan-label" style="margin-left:0;" id="route-pliegue-tag">PLIEGUE 3</div>
+                <h3 id="route-title">La Memoria en Piedra</h3>
+              </div>
+              <span class="walk-chip" id="route-walk">6 min a pie</span>
+            </div>
+            <p id="route-desc">Sube al basamento piramidal más voluminoso de Yucatán y abre el Minijuego para capturar las reliquias solares de Kinich Kakmó.</p>
+            <div class="btn-row">
+              <button class="btn-primary" id="route-open-pliegue" type="button" data-i18n="openPliegue">Abrir Pliegue</button>
+              <button class="btn-terracota" id="route-open-ar" type="button" data-i18n="openMinigame">Abrir Minijuego</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================
+             TAB 3: MINIJUEGO RA — LENTE DE LUZ SOLAR (GLIFOS OCULTOS)
+             ======================================================== -->
+        <section class="tab-panel" id="tab-minijuego" aria-label="Minijuego de Realidad Aumentada: Lente de Luz Solar">
+          <div class="ar-stage" id="ar-stage">
+            <img class="ar-bg-img" src="assets/pliegue_03_kinich.jpg" alt="Pirámide Kinich Kakmó en Izamal, Yucatán" />
+            <video class="ar-video" id="ar-video" autoplay playsinline muted></video>
+
+            <!-- Velo de penumbra con perforaciones suaves de luz solar (lente + zonas capturadas) -->
+            <svg class="ar-shadow-veil" id="ar-shadow-veil" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <radialGradient id="shadowCut">
+                  <stop offset="0%" stop-color="black" stop-opacity="1" />
+                  <stop offset="62%" stop-color="black" stop-opacity="0.92" />
+                  <stop offset="100%" stop-color="white" stop-opacity="1" />
+                </radialGradient>
+                <mask id="solar-light-mask">
+                  <rect width="100" height="100" fill="white" />
+                  <circle id="mask-lens-beam" cx="50" cy="62" r="20" fill="url(#shadowCut)" />
+                  <circle id="mask-zone-0" class="solar-zone-circle" cx="50" cy="27" r="0" fill="url(#shadowCut)" />
+                  <circle id="mask-zone-1" class="solar-zone-circle" cx="22" cy="47" r="0" fill="url(#shadowCut)" />
+                  <circle id="mask-zone-2" class="solar-zone-circle" cx="77" cy="52" r="0" fill="url(#shadowCut)" />
+                </mask>
+              </defs>
+              <rect width="100" height="100" fill="rgba(6, 16, 13, 0.85)" mask="url(#solar-light-mask)" />
+            </svg>
+
+            <!-- 3 Glifos ocultos grabados sobre la imagen real -->
+            <div class="hidden-glyph" id="glyph-0" style="top: 27%; left: 50%;" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="5.2" fill="#D99B16" stroke="#FFE082" stroke-width="1.8" />
+                <circle cx="12" cy="12" r="2" fill="#0B1F19" />
+                <path d="M12 2v3.2M12 18.8V22M2 12h3.2M18.8 12H22M4.9 4.9l2.3 2.3M16.8 16.8l2.3 2.3M19.1 4.9l-2.3 2.3M7.2 16.8l-2.3 2.3" stroke="#FFE082" stroke-width="1.7" stroke-linecap="round" />
+              </svg>
+            </div>
+
+            <div class="hidden-glyph" id="glyph-1" style="top: 47%; left: 22%;" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M19.5 4.5C13 4.5 7 9.5 5 19.5c5.5-1.5 11.5-5.5 14.5-15Z" fill="#B4432C" stroke="#FFE082" stroke-width="1.7" stroke-linejoin="round" />
+                <path d="M5 19.5 15 9.5" stroke="#FFE082" stroke-width="1.5" stroke-linecap="round" />
+              </svg>
+            </div>
+
+            <div class="hidden-glyph" id="glyph-2" style="top: 52%; left: 77%;" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <polygon points="12,3 19,9 16.5,20 7.5,20 5,9" fill="#2D6A4F" stroke="#8EE4B8" stroke-width="1.7" stroke-linejoin="round" />
+                <polygon points="12,6.5 15.5,10 14,16.5 10,16.5 8.5,10" fill="#52B788" opacity="0.9" />
+              </svg>
+            </div>
+
+            <!-- Lente de Luz Solar arrastrable con anillo de progreso -->
+            <div class="solar-lens" id="solar-lens" aria-hidden="true">
+              <div class="solar-lens-ring"></div>
+              <svg class="solar-lens-progress" viewBox="0 0 130 130">
+                <circle id="lens-progress-circle" cx="65" cy="65" r="60" />
+              </svg>
+              <div class="solar-lens-crosshair"></div>
+            </div>
+
+            <div class="ar-hud-top">
+              <span class="ar-badge" id="ar-relic-counter">0/3 glifos descifrados</span>
+              <button class="ar-cam-btn" id="btn-toggle-cam" type="button" data-i18n="arUseCam">Usar cámara</button>
+            </div>
+
+            <div class="radar-pill" id="radar-pill">
+              <span class="radar-dot"></span>
+              <span id="radar-text">Arrastra la lente solar sobre la pirámide</span>
+            </div>
+
+            <!-- Barra flotante de información -->
+            <div class="ar-info-float" id="ar-info-float">
+              <h4 id="ar-hs-title">Lente de Luz Solar · Glifos Ocultos</h4>
+              <p id="ar-hs-desc">Mueve la lente dorada sobre Kinich Kakmó para ver hace 2,500 años y mantén 1 segundo sobre cada glifo oculto.</p>
+            </div>
+          </div>
+
+          <!-- Vitrina de Glifos Descifrados -->
+          <div class="vitrina-card">
+            <div class="vitrina-head">
+              <h4 data-i18n="vitrinaTitle">Glifos del Códice</h4>
+              <div class="vitrina-actions">
+                <span class="vitrina-count" id="vitrina-count">0/3</span>
+                <button class="vitrina-reset" id="btn-reset-relics" type="button" data-i18n="vitrinaReset">Reiniciar</button>
+              </div>
+            </div>
+            <div class="vitrina-grid" id="vitrina-grid"></div>
+            <div class="vitrina-complete" id="vitrina-complete" data-i18n="vitrinaComplete">
+              ¡Templo revelado! Descifraste los 3 glifos solares de Kinich Kakmó.
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================
+             TAB 4: MI PASE (CREDENCIAL ACTIVA + QR REALISTA)
+             ======================================================== -->
+        <section class="tab-panel" id="tab-pase" aria-label="Mi Pase Digital">
+          <div class="pass-ticket">
+            <div class="pass-top">
+              <div>
+                <div class="kicker" data-i18n="passActiveKicker">PASE ACTIVO · SIN INTERNET</div>
+                <h3 id="pass-title">Pase Individual Izamal</h3>
+              </div>
+              <div class="pass-price">
+                <div class="amt" id="pass-price">$490</div>
+                <div class="sub">MXN</div>
+              </div>
+            </div>
+
+            <div class="qr-row">
+              <div class="qr-box" id="pass-qr-box" aria-label="Código QR de verificación del pase"></div>
+              <div class="qr-meta">
+                <strong id="pass-folio">Folio ECV-IZM-2027-0418</strong>
+                <div id="pass-holder">1 visitante · 4 Pliegues incluidos</div>
+                <div data-i18n="passValid">Válido hoy · Verificación local ✓</div>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn-terracota" id="btn-wa-concierge" type="button" style="width: 100%;" data-i18n="waBtn">
+            Contacto por WhatsApp Business
+          </button>
+        </section>
+      </div>
+
+      <!-- Barra de navegación inferior -->
+      <nav class="bottom-nav" aria-label="Navegación principal">
+        <button class="nav-btn active" data-tab="codice" type="button">
+          <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>
+          <span data-i18n="navCodice">Códice</span>
+        </button>
+        <button class="nav-btn" data-tab="ruta" type="button">
+          <svg viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" /><line x1="9" y1="3" x2="9" y2="18" /><line x1="15" y1="6" x2="15" y2="21" /></svg>
+          <span data-i18n="navRuta">Ruta</span>
+        </button>
+        <button class="nav-btn" data-tab="minijuego" type="button">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="2.5" /><line x1="12" y1="2" x2="12" y2="5" /><line x1="12" y1="19" x2="12" y2="22" /><line x1="2" y1="12" x2="5" y2="12" /><line x1="19" y1="12" x2="22" y2="12" /></svg>
+          <span data-i18n="navMinigame">Minijuego</span>
+        </button>
+        <button class="nav-btn" data-tab="pase" type="button">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" /><line x1="3" y1="10" x2="21" y2="10" /></svg>
+          <span data-i18n="navPase">Mi Pase</span>
+        </button>
+      </nav>
+
+      <!-- Hoja inferior de detalle de Pliegue -->
+      <div class="sheet-backdrop" id="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+        <div class="sheet">
+          <div class="sheet-handle"></div>
+          <img class="sheet-hero" id="sheet-img" src="" alt="" />
+          <div class="sheet-head">
+            <div>
+              <div class="mayan-dots" id="sheet-dots"></div>
+              <h3 id="sheet-title"></h3>
+            </div>
+            <button class="sheet-close" id="sheet-close" type="button" aria-label="Cerrar">&times;</button>
+          </div>
+          <div class="guardian-tag" id="sheet-guardian"></div>
+          <p class="sheet-desc" id="sheet-desc"></p>
+
+          <!-- Información práctica: Cómo llegar y Horario -->
+          <div class="sheet-info-box">
+            <div class="sheet-info-row">
+              <div class="sheet-info-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z" /><circle cx="12" cy="11" r="2.2" /></svg>
+              </div>
+              <div>
+                <div class="sheet-info-label" data-i18n="howToGetThere">Cómo llegar</div>
+                <div class="sheet-info-val" id="sheet-directions"></div>
+              </div>
+            </div>
+            <div class="sheet-info-row">
+              <div class="sheet-info-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><polyline points="12 7 12 12 15.5 14" /></svg>
+              </div>
+              <div>
+                <div class="sheet-info-label" data-i18n="scheduleLabel">Horario</div>
+                <div class="sheet-info-val" id="sheet-schedule"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="audio-box" id="audio-box">
+            <div class="audio-top">
+              <button class="play-btn" id="btn-play-audio" type="button" aria-label="Reproducir audio-relato">▶</button>
+              <div class="audio-meta">
+                <div class="title" id="audio-title" data-i18n="audioTitle">Audio-relato del Guardián</div>
+                <div class="sub" data-i18n="audioSub">Guardado en tu teléfono · 0:35</div>
+              </div>
+              <div class="wave-bars" aria-hidden="true">
+                <span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+            <div class="transcript-box" id="audio-transcript"></div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn-terracota" id="btn-stamp-pliegue" type="button">Escanear QR del Guardián</button>
+            <button class="btn-outline" id="btn-sheet-ar" type="button" style="display:none;">Minijuego</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal de Escáner QR para sellar el Pliegue -->
+      <div class="qr-scanner-backdrop" id="qr-scanner-backdrop" role="dialog" aria-modal="true" aria-labelledby="qr-scanner-title">
+        <div class="qr-scanner-modal">
+          <div class="qr-scanner-head">
+            <div>
+              <div class="kicker" data-i18n="qrScannerKicker">SELLADO MEDIANTE QR</div>
+              <h4 id="qr-scanner-title">Escanear QR del Guardián</h4>
+            </div>
+            <button class="qr-scanner-close" id="qr-scanner-close" type="button" aria-label="Cerrar escáner">&times;</button>
+          </div>
+
+          <div class="qr-viewfinder" id="qr-viewfinder">
+            <video class="qr-cam-video" id="qr-cam-video" autoplay playsinline muted></video>
+            <div class="qr-frame-box" aria-hidden="true">
+              <span class="qr-corner tl"></span>
+              <span class="qr-corner tr"></span>
+              <span class="qr-corner bl"></span>
+              <span class="qr-corner br"></span>
+              <div class="qr-laser"></div>
+            </div>
+            <div class="qr-check-overlay" id="qr-check-overlay">
+              <div class="qr-check-circle">✓</div>
+              <span id="qr-validated-text">Código validado</span>
+            </div>
+          </div>
+
+          <div class="qr-status-bar">
+            <span id="qr-status-msg" data-i18n="qrScanningMsg">Apunta al QR del Guardián</span>
+            <span class="qr-code-pill" id="qr-expected-code">ECV-QR-OFICIO-01</span>
+          </div>
+
+          <div class="qr-scanner-actions">
+            <button class="btn-terracota" id="btn-simulate-qr" type="button" data-i18n="qrSimulateBtn">Simular lectura de QR del Guardián</button>
+            <button class="btn-qr-cam" id="btn-qr-live-cam" type="button" data-i18n="qrEnableCam">Activar cámara en vivo</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'codice_vivo_mvp_stamps_v1';
+      const RELICS_STORAGE_KEY = 'codice_vivo_mvp_relics_v1';
+      let currentLang = 'es';
+      let airplaneMode = false;
+      let currentTier = 'ind';
+      let activePliegueIdx = 0;
+      let activePinIdx = 2;
+      let cameraStream = null;
+      let qrCameraStream = null;
+      let isPlayingAudio = false;
+      let isValidatingQr = false;
+
+      // Estado del mapa Leaflet
+      let leafletMap = null;
+      let leafletMarkers = [];
+      let leafletReady = false;
+
+      const I18N = {
+        es: {
+          offlineReady: 'Guardado sin internet ✓',
+          airplaneOn: 'Modo sin señal ✓',
+          chapterEyebrow: 'CAPÍTULO 01 · IZAMAL',
+          airplaneMsg: 'Modo sin señal activo · 12.4 MB locales en uso',
+          heroTag: 'PASAPORTE COLECCIONABLE',
+          heroTitle: 'La Ciudad de las Tres Culturas',
+          fourFoldsTitle: 'Los 4 Pliegues de Izamal',
+          tapToOpen: 'Toca para abrir',
+          diplomaKicker: 'CAPÍTULO 01 COMPLETADO',
+          diplomaTitle: '¡Eres Guardián de Izamal!',
+          diplomaDesc: 'Desbloqueaste 15% de beneficio coleccionable para el Capítulo 02 (Uxmal & Ruta Puuc, 2028).',
+          collectionTitle: 'Colección Yucatán',
+          capActive: 'En curso',
+          capDone: 'Completado ✓',
+          capSoon: 'Próximo',
+          aforoStatus: 'Escudo Preventivo: Fluido (42% aforo)',
+          noLines: 'Sin filas',
+          mapModeLive: 'Mapa real · Izamal',
+          mapModeLocal: 'Mapa local sin señal',
+          openPliegue: 'Abrir Pliegue',
+          openMinigame: 'Abrir Minijuego',
+          arUseCam: 'Usar cámara',
+          arDemoMode: 'Modo demo',
+          arToday: 'Hoy (2026)',
+          arPast: 'Hace 2,500 años',
+          arHint: 'Desliza el tiempo para revelar la pirámide original y atrapa las 3 reliquias flotantes en Realidad Aumentada.',
+          captureBtn: 'Capturar',
+          vitrinaTitle: 'Glifos del Códice',
+          vitrinaReset: 'Reiniciar',
+          vitrinaComplete: '¡Templo revelado! Descifraste los 3 glifos solares de Kinich Kakmó.',
+          relicCounter: (n) => `${n}/3 glifos descifrados`,
+          relicDefaultTitle: 'Lente de Luz Solar · Glifos Ocultos',
+          relicDefaultDesc: 'Arrastra la lente dorada sobre Kinich Kakmó para iluminar el templo y mantén 1 segundo sobre cada glifo.',
+          relicAllTitle: '¡Kinich Kakmó revelado por completo!',
+          relicAllDesc: 'Los 3 glifos solares están en tu Códice. Toca cualquiera abajo para leer su significado o reinicia.',
+          radarIdle: 'Arrastra la lente solar sobre la pirámide',
+          radarFar: 'Señal tenue · Sigue explorando',
+          radarWarm: 'Tibio · Glifo cercano en la piedra',
+          radarHot: '¡Muy cerca! Ajusta la lente',
+          radarLock: '¡Glifo revelado! Mantén 1 s...',
+          radarDone: '¡Todos los glifos descifrados! ✓',
+          tierInd: 'Individual · $490',
+          tierFam: 'Familiar (4) · $1,650',
+          passActiveKicker: 'PASE ACTIVO · SIN INTERNET',
+          passValid: 'Válido hoy · Verificación local ✓',
+          waBtn: 'Contacto por WhatsApp Business',
+          navCodice: 'Códice',
+          navRuta: 'Ruta',
+          navMinigame: 'Minijuego',
+          navPase: 'Mi Pase',
+          howToGetThere: 'Cómo llegar',
+          scheduleLabel: 'Horario',
+          audioTitle: 'Audio-relato del Guardián',
+          audioSub: 'Guardado en tu teléfono · 0:35',
+          stampBtn: 'Escanear QR del Guardián',
+          stampedBtn: 'Sello Validado por QR ✓',
+          stampDone: 'Sello',
+          stampPending: 'Abrir',
+          qrScannerKicker: 'SELLADO MEDIANTE QR',
+          qrScanningMsg: 'Apunta al QR del Guardián',
+          qrValidatingMsg: 'Validando código del Guardián...',
+          qrValidatedMsg: '¡QR validado correctamente!',
+          qrSimulateBtn: 'Simular lectura de QR del Guardián',
+          qrEnableCam: 'Activar cámara en vivo',
+          qrStopCam: 'Apagar cámara',
+          progressOf: (n) => `${n} de 4 sellos coleccionados`,
+          toastStamped: '¡QR validado! Sello de madera estampado en tu Códice.',
+          toastAllDone: '¡Completaste los 4 Pliegues de Izamal!',
+          toastAlreadyStamped: 'Este Pliegue ya tiene su sello validado por QR.',
+          toastOfflineOn: 'Modo sin señal activado: mapa local y contenidos sin datos móviles.',
+          toastOfflineOff: 'Conexión restaurada: mapa real de Izamal activo.',
+          toastWA: 'WhatsApp Business listo: atención directa para tu pase y recorrido.',
+          toastCamFail: 'Sin cámara disponible en este equipo; seguimos en modo interactivo.',
+          toastRelicCaptured: (name) => `¡Reliquia capturada: ${name}!`,
+          toastRelicsAll: '¡Capturaste las 3 reliquias de Kinich Kakmó!',
+          toastRelicsReset: 'Minijuego reiniciado: las 3 reliquias volvieron a aparecer.'
+        },
+        en: {
+          offlineReady: 'Saved offline ✓',
+          airplaneOn: 'No-signal mode ✓',
+          chapterEyebrow: 'CHAPTER 01 · IZAMAL',
+          airplaneMsg: 'No-signal mode active · 12.4 MB cached locally',
+          heroTag: 'COLLECTIBLE PASSPORT',
+          heroTitle: 'The City of Three Cultures',
+          fourFoldsTitle: 'The 4 Folds of Izamal',
+          tapToOpen: 'Tap to open',
+          diplomaKicker: 'CHAPTER 01 COMPLETED',
+          diplomaTitle: 'You are a Guardian of Izamal!',
+          diplomaDesc: 'You unlocked a 15% collector benefit for Chapter 02 (Uxmal & Puuc Route, 2028).',
+          collectionTitle: 'Yucatán Collection',
+          capActive: 'Active',
+          capDone: 'Completed ✓',
+          capSoon: 'Upcoming',
+          aforoStatus: 'Capacity Shield: Smooth (42% load)',
+          noLines: 'No lines',
+          mapModeLive: 'Live map · Izamal',
+          mapModeLocal: 'Offline local map',
+          openPliegue: 'Open Fold',
+          openMinigame: 'Open Minigame',
+          arUseCam: 'Use camera',
+          arDemoMode: 'Demo mode',
+          arToday: 'Today (2026)',
+          arPast: '2,500 years ago',
+          arHint: 'Slide time to reveal the original pyramid and catch all 3 floating Maya relics in Augmented Reality.',
+          captureBtn: 'Capture',
+          vitrinaTitle: 'Codex Glyphs',
+          vitrinaReset: 'Replay',
+          vitrinaComplete: 'Temple revealed! You deciphered all 3 solar glyphs of Kinich Kakmó.',
+          relicCounter: (n) => `${n}/3 glyphs deciphered`,
+          relicDefaultTitle: 'Solar Light Lens · Hidden Glyphs',
+          relicDefaultDesc: 'Drag the golden lens over Kinich Kakmó to illuminate the temple and hold 1 second over each hidden glyph.',
+          relicAllTitle: 'Kinich Kakmó fully revealed!',
+          relicAllDesc: 'All 3 solar glyphs are in your Codex. Tap any glyph below to read its meaning or replay.',
+          radarIdle: 'Drag the solar lens across the pyramid',
+          radarFar: 'Faint signal · Keep exploring',
+          radarWarm: 'Warm · Glyph nearby in the stone',
+          radarHot: 'Very close! Fine-tune the lens',
+          radarLock: 'Glyph revealed! Hold 1 s...',
+          radarDone: 'All glyphs deciphered! ✓',
+          tierInd: 'Individual · $490',
+          tierFam: 'Family (4) · $1,650',
+          passActiveKicker: 'ACTIVE PASS · WORKS OFFLINE',
+          passValid: 'Valid today · Local verification ✓',
+          waBtn: 'WhatsApp Business Contact',
+          navCodice: 'Codex',
+          navRuta: 'Route',
+          navMinigame: 'Minigame',
+          navPase: 'My Pass',
+          howToGetThere: 'How to get there',
+          scheduleLabel: 'Schedule',
+          audioTitle: 'Guardian Audio Story',
+          audioSub: 'Stored on your phone · 0:35',
+          stampBtn: 'Scan Guardian QR',
+          stampedBtn: 'QR Stamp Verified ✓',
+          stampDone: 'Done',
+          stampPending: 'Open',
+          qrScannerKicker: 'QR STAMP VERIFICATION',
+          qrScanningMsg: 'Point at the Guardian QR',
+          qrValidatingMsg: 'Validating Guardian code...',
+          qrValidatedMsg: 'QR verified successfully!',
+          qrSimulateBtn: 'Simulate Guardian QR Scan',
+          qrEnableCam: 'Enable live camera',
+          qrStopCam: 'Turn off camera',
+          progressOf: (n) => `${n} of 4 stamps collected`,
+          toastStamped: 'QR verified! Wooden stamp pressed into your Codex.',
+          toastAllDone: 'You completed all 4 Folds of Izamal!',
+          toastAlreadyStamped: 'This Fold already has its QR-verified stamp.',
+          toastOfflineOn: 'No-signal mode active: local map and content running without data.',
+          toastOfflineOff: 'Connection restored: live Izamal map active.',
+          toastWA: 'WhatsApp Business ready: direct support for your pass and route.',
+          toastCamFail: 'No camera detected on this device; staying in interactive mode.',
+          toastRelicCaptured: (name) => `Relic captured: ${name}!`,
+          toastRelicsAll: 'You captured all 3 Kinich Kakmó relics!',
+          toastRelicsReset: 'Minigame reset: all 3 relics are floating again.'
+        }
+      };
+
+      const PLIEGUES = [
+        {
+          dots: 1,
+          img: 'assets/pliegue_01_oficio.jpg',
+          qrCode: 'ECV-QR-OFICIO-01',
+          coords: [20.9292, -89.0156],
+          walk: { es: '4 min desde Parque Itzamná', en: '4 min from Parque Itzamná' },
+          directions: {
+            es: 'Calle 31 #284, Barrio de San Román (4 min a pie desde Parque Itzamná).',
+            en: 'Calle 31 #284, San Román neighborhood (4 min walk from Parque Itzamná).'
+          },
+          schedule: {
+            es: '09:30 – 13:30 y 15:30 – 18:00 (Mar a Dom)',
+            en: '09:30 – 13:30 & 15:30 – 18:00 (Tue–Sun)'
+          },
+          title: { es: 'El Oficio Vivo', en: 'The Living Craft' },
+          sub: { es: 'Taller de fibra de henequén y madera', en: 'Henequen fiber & wood workshop' },
+          guardian: { es: 'Guardián: Maestro Don Aurelio Pech', en: 'Guardian: Master Don Aurelio Pech' },
+          desc: {
+            es: 'Descubre cómo se raspa, seca y teje el “oro verde” de Yucatán en un taller familiar de tercera generación. Incluye demostración y recuerdo tejido.',
+            en: 'Discover how Yucatán’s “green gold” is combed, dried, and woven in a third-generation family workshop. Includes live demo and woven keepsake.'
+          },
+          transcript: {
+            es: '“Cada fibra de henequén guarda el sol de Izamal. Cuando tejes con calma, el oficio sigue vivo para nuestros nietos.”',
+            en: '“Every strand of henequen holds the sun of Izamal. When you weave with care, the craft stays alive for our grandchildren.”'
+          },
+          hasAR: false
+        },
+        {
+          dots: 2,
+          img: 'assets/pliegue_02_fogon.jpg',
+          qrCode: 'ECV-QR-FOGON-02',
+          coords: [20.9306, -89.0195],
+          walk: { es: '3 min desde el Centro', en: '3 min from downtown' },
+          directions: {
+            es: 'Calle 30 #312, patio tradicional a media cuadra del Mercado Municipal (3 min a pie desde el Centro).',
+            en: 'Calle 30 #312, traditional courtyard half a block from the Municipal Market (3 min walk from downtown).'
+          },
+          schedule: {
+            es: '11:00 – 16:00 (Todos los días)',
+            en: '11:00 – 16:00 (Daily)'
+          },
+          title: { es: 'El Fogón Secreto', en: 'The Secret Hearth' },
+          sub: { es: 'Cocina tradicional de maíz y recado negro', en: 'Traditional heirloom corn & recado negro' },
+          guardian: { es: 'Guardiana: Doña Rosario Ek', en: 'Guardian: Doña Rosario Ek' },
+          desc: {
+            es: 'Degustación íntima en patio familiar: tortillas hechas a mano en comal de barro, chaya fresca y recado negro cocinado a fuego lento.',
+            en: 'Intimate tasting in a family courtyard: hand-pressed tortillas on clay comal, fresh chaya, and slow-cooked recado negro.'
+          },
+          transcript: {
+            es: '“El recado no se apura; se tuesta hasta que huele a fiesta en todo el patio. Bienvenidos a nuestra mesa.”',
+            en: '“Recado cannot be rushed; it roasts until the whole courtyard smells like a celebration. Welcome to our table.”'
+          },
+          hasAR: false
+        },
+        {
+          dots: 3,
+          img: 'assets/pliegue_03_kinich.jpg',
+          qrCode: 'ECV-QR-KINICH-03',
+          coords: [20.9347, -89.0185],
+          walk: { es: '6 min desde Parque Itzamná', en: '6 min from Parque Itzamná' },
+          directions: {
+            es: 'Calle 27 entre 28 y 30, acceso principal a la Pirámide Kinich Kakmó (6 min a pie desde Parque Itzamná).',
+            en: 'Calle 27 between 28 & 30, main entrance to Kinich Kakmó Pyramid (6 min walk from Parque Itzamná).'
+          },
+          schedule: {
+            es: '08:00 – 17:00 (Todos los días)',
+            en: '08:00 – 17:00 (Daily)'
+          },
+          title: { es: 'La Memoria en Piedra', en: 'Memory in Stone' },
+          sub: { es: 'Kinich Kakmó · Minijuego RA sin internet', en: 'Kinich Kakmó · Offline AR Minigame' },
+          guardian: { es: 'Guardián: Gaspar May (Guía comunitario)', en: 'Guardian: Gaspar May (Community guide)' },
+          desc: {
+            es: 'Sube al basamento piramidal más voluminoso de Yucatán y abre el Minijuego RA para reconstruir su crestería solar y capturar 3 reliquias mayas.',
+            en: 'Climb Yucatán’s most voluminous pyramid base and open the AR Minigame to rebuild its solar crest and catch 3 Maya relics.'
+          },
+          transcript: {
+            es: '“Al mediodía, decían nuestros abuelos, el guacamayo de fuego descendía sobre esta cima para recibir las ofrendas del pueblo.”',
+            en: '“At noon, our grandparents said, the fire macaw descended upon this summit to receive the offerings of the people.”'
+          },
+          hasAR: true
+        },
+        {
+          dots: 4,
+          img: 'assets/pliegue_04_noche.jpg',
+          qrCode: 'ECV-QR-NOCHE-04',
+          coords: [20.9315, -89.0181],
+          walk: { es: '1 min desde Parque Itzamná', en: '1 min from Parque Itzamná' },
+          directions: {
+            es: 'Calle 31-A s/n, Atrio del Convento de San Antonio de Padua (frente al Parque Itzamná, 1 min a pie).',
+            en: 'Calle 31-A, Atrium of the Convent of San Antonio de Padua (across from Parque Itzamná, 1 min walk).'
+          },
+          schedule: {
+            es: '18:30 – 20:30 (Salidas cada 30 min)',
+            en: '18:30 – 20:30 (Walks every 30 min)'
+          },
+          title: { es: 'La Noche Dorada', en: 'The Golden Night' },
+          sub: { es: 'Caminata crepuscular de leyendas mayas', en: 'Twilight walk of Maya legends' },
+          guardian: { es: 'Colectivo Voces de Izamal', en: 'Voces de Izamal Collective' },
+          desc: {
+            es: 'Cuando las fachadas ocres se encienden al atardecer, recorre los atrios del Convento escuchando historias que invitan a quedarte a dormir en Izamal.',
+            en: 'As the ochre facades glow at dusk, walk the Convent arches listening to stories crafted to inspire an overnight stay in Izamal.'
+          },
+          transcript: {
+            es: '“Quien solo pasa dos horas ve paredes amarillas; quien camina la noche escucha latir a las tres culturas juntas.”',
+            en: '“Those who stay two hours only see yellow walls; those who walk the night hear three cultures beating as one.”'
+          },
+          hasAR: false
+        }
+      ];
+
+      const AR_RELICS = [
+        {
+          id: 'kin',
+          x: 50,
+          y: 27,
+          name: { es: 'Glifo K’in (Sol de Kinich Kakmó)', en: 'K’in Glyph (Sun of Kinich Kakmó)' },
+          shortName: { es: 'Glifo K’in', en: 'K’in Glyph' },
+          hint: {
+            es: 'Pista: lleva la Lente Solar hacia la cima del templo superior.',
+            en: 'Hint: move the Solar Lens toward the top of the upper temple.'
+          },
+          desc: {
+            es: 'Representa el paso cenital del sol. Los antiguos mayas creían que el guacamayo de fuego descendía al mediodía sobre esta cúspide.',
+            en: 'Represents the zenith sun. Ancient Maya believed the fire macaw descended at noon upon this summit.'
+          },
+          iconSvg: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="5" fill="#D99B16" stroke="#FFE082" stroke-width="1.6" /><circle cx="12" cy="12" r="2" fill="#0B1F19" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" stroke="#FFE082" stroke-width="1.6" stroke-linecap="round" /></svg>`
+        },
+        {
+          id: 'pluma',
+          x: 22,
+          y: 47,
+          name: { es: 'Glifo del Guacamayo de Fuego', en: 'Fire Macaw Glyph' },
+          shortName: { es: 'Guacamayo', en: 'Fire Macaw' },
+          hint: {
+            es: 'Pista: explora el costado izquierdo de los cuerpos escalonados.',
+            en: 'Hint: explore the left side of the stepped terraces.'
+          },
+          desc: {
+            es: 'Emblema ceremonial en rojo cinabrio asociado a la deidad solar que dio nombre a la gran pirámide de Izamal.',
+            en: 'Cinnabar-red ceremonial emblem linked to the solar deity that gave Izamal’s great pyramid its name.'
+          },
+          iconSvg: `<svg viewBox="0 0 24 24" fill="none"><path d="M19.5 4.5C13 4.5 7 9.5 5 19.5c5.5-1.5 11.5-5.5 14.5-15Z" fill="#B4432C" stroke="#FFE082" stroke-width="1.6" stroke-linejoin="round" /><path d="M5 19.5 15 9.5" stroke="#FFE082" stroke-width="1.5" stroke-linecap="round" /></svg>`
+        },
+        {
+          id: 'jade',
+          x: 77,
+          y: 52,
+          name: { es: 'Glifo Ya’ax (Jade de Vida)', en: 'Ya’ax Glyph (Jade of Life)' },
+          shortName: { es: 'Glifo Ya’ax', en: 'Ya’ax Glyph' },
+          hint: {
+            es: 'Pista: desliza la lente hacia la terraza derecha de la pirámide.',
+            en: 'Hint: slide the lens toward the right terrace of the pyramid.'
+          },
+          desc: {
+            es: 'Símbolo del agua, la renovación y el jade tallado como ofrenda en el basamento megalítico hace 2,500 años.',
+            en: 'Symbol of water, renewal, and jade carved as an offering on the megalithic platform 2,500 years ago.'
+          },
+          iconSvg: `<svg viewBox="0 0 24 24" fill="none"><polygon points="12,3 19,9 16.5,20 7.5,20 5,9" fill="#2D6A4F" stroke="#8EE4B8" stroke-width="1.6" stroke-linejoin="round" /><polygon points="12,6.5 15.5,10 14,16.5 10,16.5 8.5,10" fill="#52B788" opacity="0.85" /></svg>`
+        }
+      ];
+
+      let stamps = loadStamps();
+      let relics = loadRelics();
+
+      function loadStamps() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          if (Array.isArray(saved) && saved.length === 4) return saved;
+        } catch (_) {}
+        return [true, false, false, false];
+      }
+
+      function saveStamps() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(stamps)); } catch (_) {}
+      }
+
+      function loadRelics() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(RELICS_STORAGE_KEY));
+          if (Array.isArray(saved) && saved.length === 3) return saved;
+        } catch (_) {}
+        return [false, false, false];
+      }
+
+      function saveRelics() {
+        try { localStorage.setItem(RELICS_STORAGE_KEY, JSON.stringify(relics)); } catch (_) {}
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove('show'), 2700);
+      }
+
+      function buildMayanDotsHTML(count, label) {
+        let html = '';
+        for (let i = 0; i < count; i++) html += '<span class="mayan-dot"></span>';
+        html += `<span class="mayan-label">${label}</span>`;
+        return html;
+      }
+
+      /* ==========================================================
+         TAB 1: CÓDICE + PLIEGUE SHEET + ESCÁNER QR
+         ========================================================== */
+      function renderPliegues() {
+        const list = document.getElementById('pliegues-list');
+        const t = I18N[currentLang];
+        list.innerHTML = '';
+
+        PLIEGUES.forEach((p, idx) => {
+          const isStamped = stamps[idx];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pliegue-card' + (isStamped ? ' stamped' : '');
+          btn.innerHTML = `
+            <img class="pliegue-thumb" src="${p.img}" alt="${p.title[currentLang]}" loading="lazy" />
+            <div class="pliegue-meta">
+              <div class="mayan-dots">${buildMayanDotsHTML(p.dots, `${currentLang === 'es' ? 'Pliegue' : 'Fold'} ${idx + 1}`)}</div>
+              <div class="pliegue-title">${p.title[currentLang]}</div>
+              <div class="pliegue-sub">${p.sub[currentLang]}</div>
+            </div>
+            <div class="stamp-badge">${isStamped ? '✓<br>' + t.stampDone : t.stampPending}</div>
+          `;
+          btn.addEventListener('click', () => openSheet(idx));
+          list.appendChild(btn);
+        });
+
+        const count = stamps.filter(Boolean).length;
+        const pct = Math.round((count / 4) * 100);
+        document.getElementById('progress-text').textContent = t.progressOf(count);
+        document.getElementById('progress-pct').textContent = pct + '%';
+        document.getElementById('progress-fill').style.width = pct + '%';
+
+        const diploma = document.getElementById('diploma-banner');
+        const cap1 = document.getElementById('cap1-status');
+        if (count === 4) {
+          diploma.classList.add('visible');
+          cap1.textContent = t.capDone;
+        } else {
+          diploma.classList.remove('visible');
+          cap1.textContent = t.capActive;
+        }
+      }
+
+      function openSheet(idx) {
+        activePliegueIdx = idx;
+        stopAudio();
+        const p = PLIEGUES[idx];
+        const t = I18N[currentLang];
+
+        document.getElementById('sheet-img').src = p.img;
+        document.getElementById('sheet-img').alt = p.title[currentLang];
+        document.getElementById('sheet-dots').innerHTML = buildMayanDotsHTML(p.dots, `${currentLang === 'es' ? 'Pliegue' : 'Fold'} ${idx + 1}`);
+        document.getElementById('sheet-title').textContent = p.title[currentLang];
+        document.getElementById('sheet-guardian').textContent = p.guardian[currentLang];
+        document.getElementById('sheet-desc').textContent = p.desc[currentLang];
+        document.getElementById('sheet-directions').textContent = p.directions[currentLang];
+        document.getElementById('sheet-schedule').textContent = p.schedule[currentLang];
+        document.getElementById('audio-transcript').textContent = p.transcript[currentLang];
+
+        const stampBtn = document.getElementById('btn-stamp-pliegue');
+        stampBtn.textContent = stamps[idx] ? t.stampedBtn : t.stampBtn;
+        stampBtn.style.background = stamps[idx] ? 'var(--selva)' : 'var(--terracota)';
+
+        const arBtn = document.getElementById('btn-sheet-ar');
+        arBtn.style.display = p.hasAR ? 'inline-block' : 'none';
+        arBtn.textContent = t.navMinigame;
+
+        document.getElementById('sheet-backdrop').classList.add('open');
+      }
+
+      function closeSheet() {
+        stopAudio();
+        document.getElementById('sheet-backdrop').classList.remove('open');
+      }
+
+      function openQrScanner() {
+        const t = I18N[currentLang];
+        if (stamps[activePliegueIdx]) {
+          showToast(t.toastAlreadyStamped);
+          return;
+        }
+        const p = PLIEGUES[activePliegueIdx];
+        isValidatingQr = false;
+        const vf = document.getElementById('qr-viewfinder');
+        vf.classList.remove('validated');
+        document.getElementById('qr-scanner-title').textContent = p.title[currentLang];
+        document.getElementById('qr-expected-code').textContent = p.qrCode;
+        document.getElementById('qr-status-msg').textContent = t.qrScanningMsg;
+        document.getElementById('btn-simulate-qr').disabled = false;
+        document.getElementById('qr-scanner-backdrop').classList.add('open');
+      }
+
+      function closeQrScanner() {
+        stopQrCamera();
+        isValidatingQr = false;
+        document.getElementById('qr-scanner-backdrop').classList.remove('open');
+      }
+
+      function simulateQrScan() {
+        if (isValidatingQr) return;
+        isValidatingQr = true;
+        const p = PLIEGUES[activePliegueIdx];
+        const t = I18N[currentLang];
+        const vf = document.getElementById('qr-viewfinder');
+        const simBtn = document.getElementById('btn-simulate-qr');
+        simBtn.disabled = true;
+        document.getElementById('qr-status-msg').textContent = t.qrValidatingMsg;
+
+        setTimeout(() => {
+          vf.classList.add('validated');
+          document.getElementById('qr-validated-text').textContent = `${t.qrValidatedMsg} (${p.qrCode})`;
+          document.getElementById('qr-status-msg').textContent = t.qrValidatedMsg;
+
+          setTimeout(() => {
+            stamps[activePliegueIdx] = true;
+            saveStamps();
+            renderPliegues();
+            const stampBtn = document.getElementById('btn-stamp-pliegue');
+            stampBtn.textContent = t.stampedBtn;
+            stampBtn.style.background = 'var(--selva)';
+            closeQrScanner();
+            const allDone = stamps.every(Boolean);
+            showToast(allDone ? t.toastAllDone : t.toastStamped);
+          }, 700);
+        }, 450);
+      }
+
+      async function toggleQrCamera() {
+        const video = document.getElementById('qr-cam-video');
+        const btn = document.getElementById('btn-qr-live-cam');
+        const t = I18N[currentLang];
+        if (qrCameraStream) {
+          stopQrCamera();
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast(t.toastCamFail);
+          return;
+        }
+        try {
+          qrCameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+          video.srcObject = qrCameraStream;
+          video.classList.add('active');
+          btn.textContent = t.qrStopCam;
+        } catch (_) {
+          showToast(t.toastCamFail);
+        }
+      }
+
+      function stopQrCamera() {
+        const video = document.getElementById('qr-cam-video');
+        const btn = document.getElementById('btn-qr-live-cam');
+        if (qrCameraStream) {
+          qrCameraStream.getTracks().forEach((tr) => tr.stop());
+          qrCameraStream = null;
+        }
+        video.srcObject = null;
+        video.classList.remove('active');
+        btn.textContent = I18N[currentLang].qrEnableCam;
+      }
+
+      function stopAudio() {
+        isPlayingAudio = false;
+        document.getElementById('audio-box').classList.remove('playing');
+        document.getElementById('btn-play-audio').textContent = '▶';
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch (_) {}
+        }
+      }
+
+      function toggleAudio() {
+        if (isPlayingAudio) {
+          stopAudio();
+          return;
+        }
+        const text = PLIEGUES[activePliegueIdx].transcript[currentLang];
+        isPlayingAudio = true;
+        document.getElementById('audio-box').classList.add('playing');
+        document.getElementById('btn-play-audio').textContent = '❚❚';
+
+        if ('speechSynthesis' in window) {
+          try {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = currentLang === 'es' ? 'es-MX' : 'en-US';
+            utter.rate = 0.96;
+            utter.onend = () => stopAudio();
+            utter.onerror = () => stopAudio();
+            window.speechSynthesis.speak(utter);
+          } catch (_) {
+            setTimeout(stopAudio, 5000);
+          }
+        } else {
+          setTimeout(stopAudio, 5000);
+        }
+      }
+
+      /* ==========================================================
+         TAB 2: RUTA (MAPA REAL LEAFLET DE IZAMAL + RESPALDO LOCAL)
+         ========================================================== */
+      function initLeafletMap() {
+        if (typeof window.L === 'undefined') {
+          leafletReady = false;
+          updateMapMode();
+          return;
+        }
+        try {
+          leafletMap = window.L.map('izamal-leaflet-map', {
+            center: [20.9318, -89.0180],
+            zoom: 16,
+            zoomControl: true,
+            attributionControl: true
+          });
+
+          const tileLayer = window.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+            maxZoom: 19,
+            attribution: 'Tiles &copy; Esri'
+          });
+          let tileErrorCount = 0;
+          tileLayer.on('tileerror', () => {
+            tileErrorCount += 1;
+            if (tileErrorCount >= 3 && !airplaneMode) {
+              leafletReady = false;
+              updateMapMode();
+            }
+          });
+          tileLayer.addTo(leafletMap);
+
+          const routeCoords = PLIEGUES.map((p) => p.coords);
+          window.L.polyline(routeCoords, {
+            color: '#D99B16',
+            weight: 3.5,
+            opacity: 0.9,
+            dashArray: '7, 6'
+          }).addTo(leafletMap);
+
+          leafletMarkers = PLIEGUES.map((p, idx) => {
+            const icon = window.L.divIcon({
+              className: 'izamal-pin-icon',
+              html: `<div class="izamal-pin-dot${idx === activePinIdx ? ' active' : ''}" data-lpin="${idx}">${idx + 1}</div>`,
+              iconSize: [30, 30],
+              iconAnchor: [15, 15]
+            });
+            const marker = window.L.marker(p.coords, { icon }).addTo(leafletMap);
+            marker.on('click', () => renderRoutePin(idx));
+            return marker;
+          });
+
+          leafletReady = true;
+        } catch (_) {
+          leafletReady = false;
+        }
+        updateMapMode();
+      }
+
+      function updateMapMode() {
+        const leafletEl = document.getElementById('izamal-leaflet-map');
+        const svgEl = document.getElementById('izamal-svg-fallback');
+        const badge = document.getElementById('map-mode-badge');
+        const t = I18N[currentLang];
+
+        const useFallback = airplaneMode || !leafletReady;
+        leafletEl.classList.toggle('hidden', useFallback);
+        svgEl.classList.toggle('visible', useFallback);
+        badge.textContent = useFallback ? t.mapModeLocal : t.mapModeLive;
+
+        if (!useFallback && leafletMap) {
+          setTimeout(() => {
+            try { leafletMap.invalidateSize(); } catch (_) {}
+          }, 80);
+        }
+      }
+
+      function renderRoutePin(idx) {
+        activePinIdx = idx;
+        const p = PLIEGUES[idx];
+        document.getElementById('route-pliegue-tag').textContent =
+          `${currentLang === 'es' ? 'PLIEGUE' : 'FOLD'} ${idx + 1}`;
+        document.getElementById('route-title').textContent = p.title[currentLang];
+        document.getElementById('route-walk').textContent = p.walk[currentLang];
+        document.getElementById('route-desc').textContent = p.desc[currentLang];
+        document.getElementById('route-open-ar').style.display = p.hasAR ? 'inline-block' : 'none';
+
+        // Actualizar estado visual de pines en Leaflet
+        if (leafletMarkers.length) {
+          leafletMarkers.forEach((m, i) => {
+            const el = m.getElement();
+            if (!el) return;
+            const dot = el.querySelector('.izamal-pin-dot');
+            if (dot) dot.classList.toggle('active', i === idx);
+          });
+          if (leafletMap && !airplaneMode) {
+            leafletMap.panTo(p.coords, { animate: true, duration: 0.45 });
+          }
+        }
+      }
+
+      /* ==========================================================
+         TAB 3: MINIJUEGO RA — LENTE DE LUZ SOLAR (GLIFOS OCULTOS)
+         ========================================================== */
+      let lensX = 50;
+      let lensY = 62;
+      let isDraggingLens = false;
+      let lockTargetIdx = null;
+      let lockProgress = 0; // 0..1
+      let lockRaf = null;
+      let lastFrameTs = 0;
+
+      function spawnCaptureBurst(topPct, leftPct) {
+        const stage = document.getElementById('ar-stage');
+        const burst = document.createElement('div');
+        burst.className = 'ar-burst';
+        burst.style.top = topPct;
+        burst.style.left = leftPct;
+        const angles = [0, 45, 90, 135, 180, 225, 270, 315];
+        angles.forEach((deg) => {
+          const rad = (deg * Math.PI) / 180;
+          const dist = 36 + (deg % 90 === 0 ? 10 : 0);
+          const sp = document.createElement('span');
+          sp.style.setProperty('--dx', `${Math.round(Math.cos(rad) * dist)}px`);
+          sp.style.setProperty('--dy', `${Math.round(Math.sin(rad) * dist)}px`);
+          burst.appendChild(sp);
+        });
+        stage.appendChild(burst);
+        setTimeout(() => burst.remove(), 700);
+      }
+
+      function setLensPosition(xPct, yPct) {
+        lensX = Math.max(10, Math.min(90, xPct));
+        lensY = Math.max(14, Math.min(76, yPct));
+        const stage = document.getElementById('ar-stage');
+        stage.style.setProperty('--lx', `${lensX.toFixed(1)}%`);
+        stage.style.setProperty('--ly', `${lensY.toFixed(1)}%`);
+
+        // Mover la perforación de luz en el velo de penumbra sobre la imagen real
+        const shadowBeam = document.getElementById('mask-lens-beam');
+        if (shadowBeam) {
+          shadowBeam.setAttribute('cx', lensX.toFixed(1));
+          shadowBeam.setAttribute('cy', lensY.toFixed(1));
+        }
+
+        evaluateLensProximity();
+      }
+
+      function updateIlluminatedZones() {
+        AR_RELICS.forEach((_, idx) => {
+          const zShadow = document.getElementById(`mask-zone-${idx}`);
+          if (zShadow) zShadow.setAttribute('r', relics[idx] ? '31' : '0');
+        });
+      }
+
+      function evaluateLensProximity() {
+        const t = I18N[currentLang];
+        const radarPill = document.getElementById('radar-pill');
+        const radarText = document.getElementById('radar-text');
+        const lensEl = document.getElementById('solar-lens');
+
+        const allDone = relics.every(Boolean);
+        if (allDone) {
+          radarPill.className = 'radar-pill warm';
+          radarText.textContent = t.radarDone;
+          lensEl.classList.remove('locking');
+          lockTargetIdx = null;
+          setLockCircle(0);
+          return;
+        }
+
+        let nearestIdx = null;
+        let minDist = Infinity;
+
+        AR_RELICS.forEach((r, idx) => {
+          const glyphEl = document.getElementById(`glyph-${idx}`);
+          if (relics[idx]) {
+            glyphEl.className = 'hidden-glyph found';
+            return;
+          }
+          const dx = lensX - r.x;
+          const dy = lensY - r.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < minDist) {
+            minDist = dist;
+            nearestIdx = idx;
+          }
+          if (dist <= 11.5) {
+            glyphEl.className = 'hidden-glyph revealed';
+          } else if (dist <= 20) {
+            glyphEl.className = 'hidden-glyph glimpse';
+          } else {
+            glyphEl.className = 'hidden-glyph';
+          }
+        });
+
+        if (minDist <= 11.5 && nearestIdx !== null) {
+          radarPill.className = 'radar-pill hot';
+          radarText.textContent = t.radarLock;
+          lensEl.classList.add('locking');
+          lensEl.classList.remove('warm');
+          if (lockTargetIdx !== nearestIdx) {
+            lockTargetIdx = nearestIdx;
+            lockProgress = 0;
+          }
+          startLockLoop();
+        } else {
+          lockTargetIdx = null;
+          lockProgress = 0;
+          setLockCircle(0);
+          lensEl.classList.remove('locking');
+          if (minDist <= 22) {
+            radarPill.className = 'radar-pill hot';
+            radarText.textContent = t.radarHot;
+            lensEl.classList.add('warm');
+          } else if (minDist <= 38) {
+            radarPill.className = 'radar-pill warm';
+            radarText.textContent = t.radarWarm;
+            lensEl.classList.add('warm');
+          } else {
+            radarPill.className = 'radar-pill';
+            radarText.textContent = t.radarFar;
+            lensEl.classList.remove('warm');
+          }
+        }
+      }
+
+      function setLockCircle(pct) {
+        const circle = document.getElementById('lens-progress-circle');
+        if (!circle) return;
+        const circumference = 377;
+        circle.style.strokeDashoffset = (circumference * (1 - pct)).toFixed(1);
+      }
+
+      function startLockLoop() {
+        if (lockRaf) return;
+        lastFrameTs = performance.now();
+        function step(now) {
+          const dt = Math.min(80, now - lastFrameTs);
+          lastFrameTs = now;
+          if (lockTargetIdx === null || relics[lockTargetIdx]) {
+            lockRaf = null;
+            setLockCircle(0);
+            return;
+          }
+          lockProgress = Math.min(1, lockProgress + dt / 1000);
+          setLockCircle(lockProgress);
+          if (lockProgress >= 1) {
+            const foundIdx = lockTargetIdx;
+            lockTargetIdx = null;
+            lockProgress = 0;
+            lockRaf = null;
+            setLockCircle(0);
+            captureGlyph(foundIdx);
+            return;
+          }
+          lockRaf = requestAnimationFrame(step);
+        }
+        lockRaf = requestAnimationFrame(step);
+      }
+
+      function captureGlyph(idx) {
+        if (relics[idx]) return;
+        const r = AR_RELICS[idx];
+        const t = I18N[currentLang];
+        spawnCaptureBurst(`${r.y}%`, `${r.x}%`);
+        relics[idx] = true;
+        saveRelics();
+        renderRelics();
+
+        document.getElementById('ar-hs-title').textContent = r.name[currentLang];
+        document.getElementById('ar-hs-desc').textContent = r.desc[currentLang];
+
+        const allCaptured = relics.every(Boolean);
+        showToast(allCaptured ? t.toastRelicsAll : t.toastRelicCaptured(r.name[currentLang]));
+      }
+
+      function renderRelics() {
+        const t = I18N[currentLang];
+        const capturedCount = relics.filter(Boolean).length;
+        const stage = document.getElementById('ar-stage');
+        stage.classList.toggle('all-found', capturedCount === 3);
+
+        document.getElementById('ar-relic-counter').textContent = t.relicCounter(capturedCount);
+        document.getElementById('vitrina-count').textContent = `${capturedCount}/3`;
+        document.getElementById('vitrina-complete').classList.toggle('visible', capturedCount === 3);
+
+        if (capturedCount === 3) {
+          document.getElementById('ar-hs-title').textContent = t.relicAllTitle;
+          document.getElementById('ar-hs-desc').textContent = t.relicAllDesc;
+        } else if (capturedCount === 0) {
+          document.getElementById('ar-hs-title').textContent = t.relicDefaultTitle;
+          document.getElementById('ar-hs-desc').textContent = t.relicDefaultDesc;
+        }
+
+        // Renderizar Vitrina de Glifos
+        const grid = document.getElementById('vitrina-grid');
+        grid.innerHTML = '';
+        AR_RELICS.forEach((r, idx) => {
+          const unlocked = relics[idx];
+          const slot = document.createElement('button');
+          slot.type = 'button';
+          slot.className = 'vitrina-slot' + (unlocked ? ' unlocked' : '');
+          slot.innerHTML = `
+            <div class="slot-icon">${r.iconSvg}</div>
+            <div class="slot-name">${unlocked ? r.shortName[currentLang] : '???'}</div>
+          `;
+          slot.addEventListener('click', () => {
+            if (unlocked) {
+              document.getElementById('ar-hs-title').textContent = r.name[currentLang];
+              document.getElementById('ar-hs-desc').textContent = r.desc[currentLang];
+            } else {
+              document.getElementById('ar-hs-title').textContent = currentLang === 'es' ? `Glifo oculto #${idx + 1}` : `Hidden Glyph #${idx + 1}`;
+              document.getElementById('ar-hs-desc').textContent = r.hint[currentLang];
+            }
+          });
+          grid.appendChild(slot);
+        });
+
+        updateIlluminatedZones();
+        evaluateLensProximity();
+      }
+
+      function resetRelics(silent) {
+        relics = [false, false, false];
+        lockTargetIdx = null;
+        lockProgress = 0;
+        setLockCircle(0);
+        saveRelics();
+        setLensPosition(50, 62);
+        renderRelics();
+        if (!silent) showToast(I18N[currentLang].toastRelicsReset);
+      }
+
+      /* ==========================================================
+         TAB 4: MI PASE + GENERADOR QR VERSIÓN 3 (29x29 REALISTA)
+         ========================================================== */
+      function renderRealisticQR(container, seedText) {
+        const size = 29; // QR Versión 3 (29x29 módulos)
+        const quiet = 2; // Zona tranquila de 2 módulos
+        const total = size + quiet * 2;
+        const grid = Array.from({ length: size }, () => Array(size).fill(0));
+        const reserved = Array.from({ length: size }, () => Array(size).fill(false));
+
+        function setMod(r, c, val, lock) {
+          if (r < 0 || r >= size || c < 0 || c >= size) return;
+          grid[r][c] = val ? 1 : 0;
+          if (lock) reserved[r][c] = true;
+        }
+
+        // 3 Patrones buscadores (7x7) + separadores blancos de 1 módulo
+        function drawFinder(top, left) {
+          for (let r = -1; r <= 7; r++) {
+            for (let c = -1; c <= 7; c++) {
+              const rr = top + r;
+              const cc = left + c;
+              if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+              const isSep = r === -1 || r === 7 || c === -1 || c === 7;
+              const isOuter = r === 0 || r === 6 || c === 0 || c === 6;
+              const isInner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+              setMod(rr, cc, !isSep && (isOuter || isInner), true);
+            }
+          }
+        }
+        drawFinder(0, 0);
+        drawFinder(0, size - 7);
+        drawFinder(size - 7, 0);
+
+        // Patrón de alineación (5x5) centrado en (22, 22)
+        for (let dr = -2; dr <= 2; dr++) {
+          for (let dc = -2; dc <= 2; dc++) {
+            const isDark = Math.max(Math.abs(dr), Math.abs(dc)) === 2 || (dr === 0 && dc === 0);
+            setMod(22 + dr, 22 + dc, isDark, true);
+          }
+        }
+
+        // Patrones de sincronización alternados (fila 6 y columna 6)
+        for (let i = 8; i < size - 8; i++) {
+          setMod(6, i, i % 2 === 0, true);
+          setMod(i, 6, i % 2 === 0, true);
+        }
+
+        // Módulo oscuro fijo (4*V + 9 = 21, col 8)
+        setMod(21, 8, 1, true);
+
+        // PRNG determinista (xorshift32) a partir del folio del pase
+        let h = 2166136261 >>> 0;
+        for (let i = 0; i < seedText.length; i++) {
+          h ^= seedText.charCodeAt(i);
+          h = Math.imul(h, 16777619) >>> 0;
+        }
+        function nextBit() {
+          h ^= h << 13;
+          h ^= h >>> 17;
+          h ^= h << 5;
+          return (h >>> 0) & 1;
+        }
+
+        // Llenar módulos de datos y formato determinísticamente
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (!reserved[r][c]) {
+              const bit = nextBit();
+              const mask = ((r + c) % 2 === 0) ? 1 : 0;
+              grid[r][c] = bit ^ mask;
+            }
+          }
+        }
+
+        // Construir SVG nítido sin distorsión
+        let rects = '';
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (grid[r][c]) {
+              rects += `<rect x="${c + quiet}" y="${r + quiet}" width="1" height="1" />`;
+            }
+          }
+        }
+
+        container.innerHTML = `
+          <svg viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges" role="img" aria-label="QR ${seedText}">
+            <rect width="${total}" height="${total}" fill="#FFFFFF" />
+            <g fill="#000000">${rects}</g>
+          </svg>
+        `;
+      }
+
+      function renderPassTier() {
+        const folio = 'ECV-IZM-2027-0418';
+        document.getElementById('pass-folio').textContent = `Folio ${folio}`;
+        renderRealisticQR(document.getElementById('pass-qr-box'), folio);
+        document.getElementById('pass-title').textContent = currentLang === 'es' ? 'Pase Izamal · Capítulo 01' : 'Izamal Pass · Chapter 01';
+        document.getElementById('pass-price').textContent = '$490';
+        document.getElementById('pass-holder').textContent = currentLang === 'es' ? '1 visitante · 4 Pliegues incluidos' : '1 visitor · 4 Folds included';
+      }
+
+      /* ==========================================================
+         NAVEGACIÓN, IDIOMA, MODO SIN SEÑAL Y CÁMARA RA
+         ========================================================== */
+      function switchTab(tabId) {
+        document.querySelectorAll('.tab-panel').forEach((el) => el.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach((el) => el.classList.remove('active'));
+        document.getElementById('tab-' + tabId).classList.add('active');
+        document.querySelector(`.nav-btn[data-tab="${tabId}"]`).classList.add('active');
+        document.getElementById('viewport').scrollTop = 0;
+
+        if (tabId !== 'minijuego' && cameraStream) stopCamera();
+        if (tabId === 'ruta') {
+          updateMapMode();
+        }
+      }
+
+      function applyLanguage() {
+        const t = I18N[currentLang];
+        document.documentElement.lang = currentLang;
+        document.getElementById('lang-es').classList.toggle('active', currentLang === 'es');
+        document.getElementById('lang-en').classList.toggle('active', currentLang === 'en');
+
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (typeof t[key] === 'string') el.textContent = t[key];
+        });
+
+        const chipText = document.querySelector('#btn-offline-chip [data-i18n]');
+        chipText.textContent = airplaneMode ? t.airplaneOn : t.offlineReady;
+
+        renderPliegues();
+        renderRoutePin(activePinIdx);
+        updateMapMode();
+        renderRelics();
+        renderPassTier();
+      }
+
+      function toggleAirplane() {
+        airplaneMode = !airplaneMode;
+        const chip = document.getElementById('btn-offline-chip');
+        const banner = document.getElementById('airplane-banner');
+        const t = I18N[currentLang];
+        chip.classList.toggle('is-airplane', airplaneMode);
+        banner.classList.toggle('visible', airplaneMode);
+        chip.querySelector('[data-i18n]').textContent = airplaneMode ? t.airplaneOn : t.offlineReady;
+        updateMapMode();
+        showToast(airplaneMode ? t.toastOfflineOn : t.toastOfflineOff);
+      }
+
+      async function toggleCamera() {
+        const video = document.getElementById('ar-video');
+        const btn = document.getElementById('btn-toggle-cam');
+        const t = I18N[currentLang];
+
+        if (cameraStream) {
+          stopCamera();
+          return;
+        }
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast(t.toastCamFail);
+          return;
+        }
+
+        try {
+          cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+          video.srcObject = cameraStream;
+          video.classList.add('active');
+          btn.textContent = t.arDemoMode;
+        } catch (_) {
+          showToast(t.toastCamFail);
+        }
+      }
+
+      function stopCamera() {
+        const video = document.getElementById('ar-video');
+        const btn = document.getElementById('btn-toggle-cam');
+        if (cameraStream) {
+          cameraStream.getTracks().forEach((tr) => tr.stop());
+          cameraStream = null;
+        }
+        video.srcObject = null;
+        video.classList.remove('active');
+        btn.textContent = I18N[currentLang].arUseCam;
+      }
+
+      /* ==========================================================
+         EVENTOS
+         ========================================================== */
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+      });
+
+      document.getElementById('lang-es').addEventListener('click', () => { currentLang = 'es'; applyLanguage(); });
+      document.getElementById('lang-en').addEventListener('click', () => { currentLang = 'en'; applyLanguage(); });
+      document.getElementById('btn-offline-chip').addEventListener('click', toggleAirplane);
+
+      document.getElementById('sheet-close').addEventListener('click', closeSheet);
+      document.getElementById('sheet-backdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'sheet-backdrop') closeSheet();
+      });
+
+      document.getElementById('btn-play-audio').addEventListener('click', toggleAudio);
+      document.getElementById('btn-stamp-pliegue').addEventListener('click', openQrScanner);
+
+      document.getElementById('qr-scanner-close').addEventListener('click', closeQrScanner);
+      document.getElementById('qr-scanner-backdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'qr-scanner-backdrop') closeQrScanner();
+      });
+      document.getElementById('btn-simulate-qr').addEventListener('click', simulateQrScan);
+      document.getElementById('btn-qr-live-cam').addEventListener('click', toggleQrCamera);
+
+      document.getElementById('btn-sheet-ar').addEventListener('click', () => {
+        closeSheet();
+        switchTab('minijuego');
+      });
+
+      document.querySelectorAll('.map-pin').forEach((pin) => {
+        const idx = Number(pin.getAttribute('data-pin'));
+        pin.addEventListener('click', () => renderRoutePin(idx));
+        pin.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); renderRoutePin(idx); }
+        });
+      });
+
+      document.getElementById('route-open-pliegue').addEventListener('click', () => openSheet(activePinIdx));
+      document.getElementById('route-open-ar').addEventListener('click', () => switchTab('minijuego'));
+
+      // Interacción táctil y de ratón para arrastrar la Lente de Luz Solar
+      const arStageEl = document.getElementById('ar-stage');
+      function moveLensFromEvent(e) {
+        const rect = arStageEl.getBoundingClientRect();
+        const xPct = ((e.clientX - rect.left) / rect.width) * 100;
+        const yPct = ((e.clientY - rect.top) / rect.height) * 100;
+        setLensPosition(xPct, yPct);
+      }
+
+      arStageEl.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
+        isDraggingLens = true;
+        arStageEl.setPointerCapture(e.pointerId);
+        moveLensFromEvent(e);
+      });
+      arStageEl.addEventListener('pointermove', (e) => {
+        if (!isDraggingLens) return;
+        moveLensFromEvent(e);
+      });
+      arStageEl.addEventListener('pointerup', () => { isDraggingLens = false; });
+      arStageEl.addEventListener('pointercancel', () => { isDraggingLens = false; });
+
+      document.getElementById('btn-toggle-cam').addEventListener('click', toggleCamera);
+      document.getElementById('btn-reset-relics').addEventListener('click', () => resetRelics(false));
+
+      document.getElementById('btn-wa-concierge').addEventListener('click', () => showToast(I18N[currentLang].toastWA));
+
+      /* Controles del panel de presentador */
+      document.getElementById('ctrl-offline').addEventListener('click', toggleAirplane);
+      document.getElementById('ctrl-stamp-all').addEventListener('click', () => {
+        stamps = [true, true, true, true];
+        saveStamps();
+        switchTab('codice');
+        renderPliegues();
+        showToast(I18N[currentLang].toastAllDone);
+      });
+      document.getElementById('ctrl-reset').addEventListener('click', () => {
+        stamps = [false, false, false, false];
+        saveStamps();
+        resetRelics(true);
+        switchTab('codice');
+        renderPliegues();
+        showToast(currentLang === 'es' ? 'Demo reiniciada: 0/4 sellos y 0/3 reliquias' : 'Demo reset: 0/4 stamps & 0/3 relics');
+      });
+      document.getElementById('ctrl-goto-ar').addEventListener('click', () => switchTab('minijuego'));
+      document.getElementById('ctrl-solo').addEventListener('click', () => {
+        document.getElementById('stage').classList.add('solo-phone');
+      });
+      document.getElementById('btn-show-panel').addEventListener('click', () => {
+        document.getElementById('stage').classList.remove('solo-phone');
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (document.getElementById('qr-scanner-backdrop').classList.contains('open')) {
+            closeQrScanner();
+          } else {
+            closeSheet();
+          }
+        }
+      });
+
+      // Inicializar mapa real de Izamal y renderizado inicial
+      initLeafletMap();
+      applyLanguage();
+
+      // Registrar Service Worker para uso sin internet real en GitHub Pages (HTTPS)
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    })();
+  </script>
+</body>
+</html>

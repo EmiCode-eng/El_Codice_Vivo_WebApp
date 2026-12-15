@@ -1,0 +1,19 @@
+{
+  "name": "El Códice Vivo · Capítulo 1: Izamal",
+  "short_name": "El Códice Vivo",
+  "description": "Pasaporte cultural interactivo, mapa de ruta, escáner QR y minijuego de Realidad Aumentada en Izamal, Yucatán.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B1F19",
+  "theme_color": "#0B1F19",
+  "icons": [
+    {
+      "src": "./assets/logo_codice_vivo.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
