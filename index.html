@@ -981,8 +981,78 @@
       transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .ar-stage.all-found .ar-shadow-veil {
+    .ar-stage.all-found .ar-shadow-veil,
+    .ar-stage.finale-revealed .ar-shadow-veil {
       opacity: 0;
+    }
+
+    /* En modo Cámara RA: la lente queda fija al centro */
+    .ar-stage.camera-ar {
+      cursor: grab;
+    }
+
+    .ar-stage.finale-revealed .ar-video.active {
+      opacity: 0;
+      transition: opacity 0.9s ease;
+    }
+
+    .ar-stage.finale-revealed .solar-lens {
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    /* Animación final: construcción dorada del templo al encontrar los 3 glifos */
+    .ar-finale-temple {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 7;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at 50% 45%, rgba(235, 184, 68, 0.25) 0%, rgba(11, 31, 25, 0.72) 100%);
+      transition: opacity 0.6s ease;
+    }
+
+    .ar-stage.finale-animating .ar-finale-temple {
+      opacity: 1;
+    }
+
+    .ar-stage.finale-revealed .ar-finale-temple {
+      opacity: 0;
+    }
+
+    .finale-part {
+      opacity: 0;
+      transform: translateY(18px) scale(0.95);
+      transform-origin: center;
+    }
+
+    .ar-stage.finale-animating .finale-p1 {
+      animation: riseTemple 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+    }
+    .ar-stage.finale-animating .finale-p2 {
+      animation: riseTemple 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.45s forwards;
+    }
+    .ar-stage.finale-animating .finale-p3 {
+      animation: riseTemple 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.8s forwards;
+    }
+    .ar-stage.finale-animating .finale-p4 {
+      animation: riseTemple 0.6s cubic-bezier(0.22, 1, 0.36, 1) 1.15s forwards;
+    }
+    .ar-stage.finale-animating .finale-sun {
+      animation: sunBloom 0.9s ease-out 1.45s forwards;
+    }
+
+    @keyframes riseTemple {
+      0% { opacity: 0; transform: translateY(20px) scale(0.94); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes sunBloom {
+      0% { opacity: 0; transform: scale(0.5); }
+      65% { opacity: 1; transform: scale(1.12); }
+      100% { opacity: 0.95; transform: scale(1); }
     }
 
     /* Capa del pasado (hace 2,500 años) revelada dentro de la lente y en cada zona capturada */
@@ -2336,6 +2406,39 @@
               <rect width="100" height="100" fill="rgba(6, 16, 13, 0.85)" mask="url(#solar-light-mask)" />
             </svg>
 
+            <!-- Animación final del templo (solo aparece al capturar los 3 glifos antes de revelar el templo real) -->
+            <svg class="ar-finale-temple" id="ar-finale-temple" viewBox="0 0 360 410" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <radialGradient id="finaleSunGlow" cx="50%" cy="24%" r="42%">
+                  <stop offset="0%" stop-color="#FFF3B0" stop-opacity="0.95" />
+                  <stop offset="55%" stop-color="#D99B16" stop-opacity="0.45" />
+                  <stop offset="100%" stop-color="#D99B16" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <circle class="finale-part finale-sun" cx="180" cy="100" r="125" fill="url(#finaleSunGlow)" />
+              <g class="finale-part finale-sun" stroke="#FFE082" stroke-width="1.4" stroke-dasharray="4 4">
+                <line x1="180" y1="22" x2="180" y2="96" />
+                <line x1="112" y1="54" x2="152" y2="108" />
+                <line x1="248" y1="54" x2="208" y2="108" />
+              </g>
+              <g class="finale-part finale-p1">
+                <polygon points="36,282 324,282 296,226 64,226" fill="rgba(217,155,22,0.34)" stroke="#FFE082" stroke-width="1.8" />
+              </g>
+              <g class="finale-part finale-p2">
+                <polygon points="78,226 282,226 260,178 100,178" fill="rgba(180,67,44,0.42)" stroke="#FFE082" stroke-width="1.8" />
+              </g>
+              <g class="finale-part finale-p3">
+                <polygon points="116,178 244,178 228,136 132,136" fill="rgba(217,155,22,0.46)" stroke="#FFE082" stroke-width="1.8" />
+                <polygon points="162,136 198,136 218,282 142,282" fill="rgba(252,248,241,0.26)" stroke="#FFE082" stroke-width="1.8" />
+              </g>
+              <g class="finale-part finale-p4">
+                <polygon points="150,136 210,136 205,106 155,106" fill="rgba(235,184,68,0.72)" stroke="#FFF3B0" stroke-width="2" />
+                <rect x="162" y="92" width="36" height="14" fill="rgba(180,67,44,0.88)" stroke="#FFE082" stroke-width="1.6" />
+                <circle cx="180" cy="80" r="9" fill="#FFF3B0" />
+                <rect x="173" y="118" width="14" height="18" fill="#0B1F19" />
+              </g>
+            </svg>
+
             <!-- 3 Glifos ocultos grabados sobre la imagen real -->
             <div class="hidden-glyph" id="glyph-0" style="top: 27%; left: 50%;" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none">
@@ -2608,11 +2711,13 @@
           relicAllTitle: '¡Kinich Kakmó revelado por completo!',
           relicAllDesc: 'Los 3 glifos solares están en tu Códice. Toca cualquiera abajo para leer su significado o reinicia.',
           radarIdle: 'Arrastra la lente solar sobre la pirámide',
-          radarFar: 'Señal tenue · Sigue explorando',
-          radarWarm: 'Tibio · Glifo cercano en la piedra',
-          radarHot: '¡Muy cerca! Ajusta la lente',
-          radarLock: '¡Glifo revelado! Mantén 1 s...',
-          radarDone: '¡Todos los glifos descifrados! ✓',
+          radarFar: 'Frío · Sigue explorando',
+          radarWarm: 'Tibio · Glifo cercano',
+          radarHot: '¡Caliente! Casi lo enfocas',
+          radarLock: '¡Hirviendo! Mantén 1 s...',
+          radarCamHint: 'Mueve tu cámara para buscar glifos',
+          radarBuilding: '¡Generando el Templo Kinich Kakmó...!',
+          radarDone: '¡Templo Kinich Kakmó revelado! ✓',
           tierInd: 'Individual · $490',
           tierFam: 'Familiar (4) · $1,650',
           passActiveKicker: 'PASE ACTIVO · SIN INTERNET',
@@ -2686,11 +2791,13 @@
           relicAllTitle: 'Kinich Kakmó fully revealed!',
           relicAllDesc: 'All 3 solar glyphs are in your Codex. Tap any glyph below to read its meaning or replay.',
           radarIdle: 'Drag the solar lens across the pyramid',
-          radarFar: 'Faint signal · Keep exploring',
-          radarWarm: 'Warm · Glyph nearby in the stone',
-          radarHot: 'Very close! Fine-tune the lens',
-          radarLock: 'Glyph revealed! Hold 1 s...',
-          radarDone: 'All glyphs deciphered! ✓',
+          radarFar: 'Cold · Keep exploring',
+          radarWarm: 'Warm · Glyph nearby',
+          radarHot: 'Hot! Almost locked on',
+          radarLock: 'Burning hot! Hold 1 s...',
+          radarCamHint: 'Move your camera around to find glyphs',
+          radarBuilding: 'Manifesting Kinich Kakmó Temple...!',
+          radarDone: 'Kinich Kakmó Temple revealed! ✓',
           tierInd: 'Individual · $490',
           tierFam: 'Family (4) · $1,650',
           passActiveKicker: 'ACTIVE PASS · WORKS OFFLINE',
@@ -2845,11 +2952,13 @@
           id: 'kin',
           x: 50,
           y: 27,
+          yaw: 0,
+          pitch: 14,
           name: { es: 'Glifo K’in (Sol de Kinich Kakmó)', en: 'K’in Glyph (Sun of Kinich Kakmó)' },
           shortName: { es: 'Glifo K’in', en: 'K’in Glyph' },
           hint: {
-            es: 'Pista: lleva la Lente Solar hacia la cima del templo superior.',
-            en: 'Hint: move the Solar Lens toward the top of the upper temple.'
+            es: 'Pista: busca hacia arriba, cerca de la cima del templo.',
+            en: 'Hint: look upward, near the top of the temple.'
           },
           desc: {
             es: 'Representa el paso cenital del sol. Los antiguos mayas creían que el guacamayo de fuego descendía al mediodía sobre esta cúspide.',
@@ -2861,11 +2970,13 @@
           id: 'pluma',
           x: 22,
           y: 47,
+          yaw: -26,
+          pitch: -3,
           name: { es: 'Glifo del Guacamayo de Fuego', en: 'Fire Macaw Glyph' },
           shortName: { es: 'Guacamayo', en: 'Fire Macaw' },
           hint: {
-            es: 'Pista: explora el costado izquierdo de los cuerpos escalonados.',
-            en: 'Hint: explore the left side of the stepped terraces.'
+            es: 'Pista: explora hacia el costado izquierdo.',
+            en: 'Hint: explore toward the left side.'
           },
           desc: {
             es: 'Emblema ceremonial en rojo cinabrio asociado a la deidad solar que dio nombre a la gran pirámide de Izamal.',
@@ -2877,11 +2988,13 @@
           id: 'jade',
           x: 77,
           y: 52,
+          yaw: 26,
+          pitch: -4,
           name: { es: 'Glifo Ya’ax (Jade de Vida)', en: 'Ya’ax Glyph (Jade of Life)' },
           shortName: { es: 'Glifo Ya’ax', en: 'Ya’ax Glyph' },
           hint: {
-            es: 'Pista: desliza la lente hacia la terraza derecha de la pirámide.',
-            en: 'Hint: slide the lens toward the right terrace of the pyramid.'
+            es: 'Pista: gira o desliza hacia el costado derecho.',
+            en: 'Hint: pan or slide toward the right side.'
           },
           desc: {
             es: 'Símbolo del agua, la renovación y el jade tallado como ofrenda en el basamento megalítico hace 2,500 años.',
@@ -3236,10 +3349,48 @@
       let lensX = 50;
       let lensY = 62;
       let isDraggingLens = false;
+      let lastDragX = 0;
+      let lastDragY = 0;
       let lockTargetIdx = null;
       let lockProgress = 0; // 0..1
       let lockRaf = null;
       let lastFrameTs = 0;
+
+      // Estado de cámara RA + giroscopio
+      let isCameraAR = false;
+      let baseAlpha = null;
+      let baseBeta = null;
+      let camYaw = 0;
+      let camPitch = 0;
+      let finaleTimer = null;
+
+      function wrapAngle(deg) {
+        let a = deg % 360;
+        if (a > 180) a -= 360;
+        if (a < -180) a += 360;
+        return a;
+      }
+
+      function getGlyphScreenPos(r) {
+        if (!isCameraAR) return { x: r.x, y: r.y };
+        return {
+          x: 50 + (r.yaw - camYaw) * 1.45,
+          y: 45 - (r.pitch - camPitch) * 1.65
+        };
+      }
+
+      function handleDeviceOrientation(e) {
+        if (!isCameraAR || e.alpha === null || e.beta === null) return;
+        if (baseAlpha === null) {
+          baseAlpha = e.alpha;
+          baseBeta = e.beta;
+        }
+        const rawYaw = wrapAngle(baseAlpha - e.alpha);
+        const rawPitch = Math.max(-45, Math.min(45, e.beta - baseBeta));
+        camYaw += (rawYaw - camYaw) * 0.25;
+        camPitch += (rawPitch - camPitch) * 0.25;
+        evaluateLensProximity();
+      }
 
       function spawnCaptureBurst(topPct, leftPct) {
         const stage = document.getElementById('ar-stage');
@@ -3280,8 +3431,15 @@
       function updateIlluminatedZones() {
         AR_RELICS.forEach((_, idx) => {
           const zShadow = document.getElementById(`mask-zone-${idx}`);
-          if (zShadow) zShadow.setAttribute('r', relics[idx] ? '31' : '0');
+          if (zShadow) zShadow.setAttribute('r', !isCameraAR && relics[idx] ? '31' : '0');
         });
+      }
+
+      function getDirectionArrow(dx, dy) {
+        if (Math.abs(dx) >= Math.abs(dy)) {
+          return dx > 0 ? '→' : '←';
+        }
+        return dy > 0 ? '↓' : '↑';
       }
 
       function evaluateLensProximity() {
@@ -3289,43 +3447,67 @@
         const radarPill = document.getElementById('radar-pill');
         const radarText = document.getElementById('radar-text');
         const lensEl = document.getElementById('solar-lens');
+        const stage = document.getElementById('ar-stage');
 
         const allDone = relics.every(Boolean);
         if (allDone) {
-          radarPill.className = 'radar-pill warm';
-          radarText.textContent = t.radarDone;
-          lensEl.classList.remove('locking');
+          if (stage.classList.contains('finale-animating')) {
+            radarPill.className = 'radar-pill hot';
+            radarText.textContent = t.radarBuilding;
+          } else {
+            radarPill.className = 'radar-pill warm';
+            radarText.textContent = t.radarDone;
+          }
+          lensEl.classList.remove('locking', 'warm');
           lockTargetIdx = null;
           setLockCircle(0);
+          AR_RELICS.forEach((r, idx) => {
+            const glyphEl = document.getElementById(`glyph-${idx}`);
+            glyphEl.style.left = `${r.x}%`;
+            glyphEl.style.top = `${r.y}%`;
+            glyphEl.className = 'hidden-glyph found';
+          });
           return;
         }
 
+        const activeLensX = isCameraAR ? 50 : lensX;
+        const activeLensY = isCameraAR ? 45 : lensY;
         let nearestIdx = null;
         let minDist = Infinity;
+        let nearestDx = 0;
+        let nearestDy = 0;
 
         AR_RELICS.forEach((r, idx) => {
           const glyphEl = document.getElementById(`glyph-${idx}`);
+          const pos = getGlyphScreenPos(r);
+          glyphEl.style.left = `${pos.x.toFixed(1)}%`;
+          glyphEl.style.top = `${pos.y.toFixed(1)}%`;
+
           if (relics[idx]) {
-            glyphEl.className = 'hidden-glyph found';
+            glyphEl.className = isCameraAR ? 'hidden-glyph' : 'hidden-glyph found';
             return;
           }
-          const dx = lensX - r.x;
-          const dy = lensY - r.y;
+          const dx = pos.x - activeLensX;
+          const dy = pos.y - activeLensY;
           const dist = Math.hypot(dx, dy);
           if (dist < minDist) {
             minDist = dist;
             nearestIdx = idx;
+            nearestDx = dx;
+            nearestDy = dy;
           }
-          if (dist <= 11.5) {
+          if (dist <= 12) {
             glyphEl.className = 'hidden-glyph revealed';
-          } else if (dist <= 20) {
+          } else if (dist <= 22) {
             glyphEl.className = 'hidden-glyph glimpse';
           } else {
             glyphEl.className = 'hidden-glyph';
           }
         });
 
-        if (minDist <= 11.5 && nearestIdx !== null) {
+        const dirCue = isCameraAR && nearestIdx !== null ? ` ${getDirectionArrow(nearestDx, nearestDy)}` : '';
+
+        if (minDist <= 12 && nearestIdx !== null) {
           radarPill.className = 'radar-pill hot';
           radarText.textContent = t.radarLock;
           lensEl.classList.add('locking');
@@ -3340,20 +3522,40 @@
           lockProgress = 0;
           setLockCircle(0);
           lensEl.classList.remove('locking');
-          if (minDist <= 22) {
+          if (minDist <= 23) {
             radarPill.className = 'radar-pill hot';
-            radarText.textContent = t.radarHot;
+            radarText.textContent = t.radarHot + dirCue;
             lensEl.classList.add('warm');
-          } else if (minDist <= 38) {
+          } else if (minDist <= 42) {
             radarPill.className = 'radar-pill warm';
-            radarText.textContent = t.radarWarm;
+            radarText.textContent = t.radarWarm + dirCue;
             lensEl.classList.add('warm');
           } else {
             radarPill.className = 'radar-pill';
-            radarText.textContent = t.radarFar;
+            radarText.textContent = t.radarFar + dirCue;
             lensEl.classList.remove('warm');
           }
         }
+      }
+
+      function triggerTempleFinale() {
+        const stage = document.getElementById('ar-stage');
+        const t = I18N[currentLang];
+        clearTimeout(finaleTimer);
+        stage.classList.remove('finale-revealed');
+        stage.classList.add('finale-animating');
+        document.getElementById('radar-pill').className = 'radar-pill hot';
+        document.getElementById('radar-text').textContent = t.radarBuilding;
+
+        finaleTimer = setTimeout(() => {
+          stage.classList.remove('finale-animating');
+          stage.classList.add('finale-revealed', 'all-found');
+          document.getElementById('radar-pill').className = 'radar-pill warm';
+          document.getElementById('radar-text').textContent = t.radarDone;
+          document.getElementById('ar-hs-title').textContent = t.relicAllTitle;
+          document.getElementById('ar-hs-desc').textContent = t.relicAllDesc;
+          evaluateLensProximity();
+        }, 2600);
       }
 
       function setLockCircle(pct) {
@@ -3394,23 +3596,34 @@
         if (relics[idx]) return;
         const r = AR_RELICS[idx];
         const t = I18N[currentLang];
-        spawnCaptureBurst(`${r.y}%`, `${r.x}%`);
+        const burstPos = isCameraAR ? { x: 50, y: 45 } : { x: r.x, y: r.y };
+        spawnCaptureBurst(`${burstPos.y}%`, `${burstPos.x}%`);
         relics[idx] = true;
         saveRelics();
+
+        const allCaptured = relics.every(Boolean);
         renderRelics();
 
         document.getElementById('ar-hs-title').textContent = r.name[currentLang];
         document.getElementById('ar-hs-desc').textContent = r.desc[currentLang];
 
-        const allCaptured = relics.every(Boolean);
-        showToast(allCaptured ? t.toastRelicsAll : t.toastRelicCaptured(r.name[currentLang]));
+        if (allCaptured) {
+          showToast(t.toastRelicsAll);
+          triggerTempleFinale();
+        } else {
+          showToast(t.toastRelicCaptured(r.name[currentLang]));
+        }
       }
 
       function renderRelics() {
         const t = I18N[currentLang];
         const capturedCount = relics.filter(Boolean).length;
         const stage = document.getElementById('ar-stage');
-        stage.classList.toggle('all-found', capturedCount === 3);
+        if (capturedCount === 3 && !stage.classList.contains('finale-animating')) {
+          stage.classList.add('all-found', 'finale-revealed');
+        } else if (capturedCount < 3) {
+          stage.classList.remove('all-found', 'finale-animating', 'finale-revealed');
+        }
 
         document.getElementById('ar-relic-counter').textContent = t.relicCounter(capturedCount);
         document.getElementById('vitrina-count').textContent = `${capturedCount}/3`;
@@ -3453,12 +3666,19 @@
       }
 
       function resetRelics(silent) {
+        clearTimeout(finaleTimer);
         relics = [false, false, false];
         lockTargetIdx = null;
         lockProgress = 0;
+        baseAlpha = null;
+        baseBeta = null;
+        camYaw = 0;
+        camPitch = 0;
         setLockCircle(0);
         saveRelics();
-        setLensPosition(50, 62);
+        const stage = document.getElementById('ar-stage');
+        stage.classList.remove('all-found', 'finale-animating', 'finale-revealed');
+        setLensPosition(50, isCameraAR ? 45 : 62);
         renderRelics();
         if (!silent) showToast(I18N[currentLang].toastRelicsReset);
       }
@@ -3617,6 +3837,7 @@
       async function toggleCamera() {
         const video = document.getElementById('ar-video');
         const btn = document.getElementById('btn-toggle-cam');
+        const stage = document.getElementById('ar-stage');
         const t = I18N[currentLang];
 
         if (cameraStream) {
@@ -3629,11 +3850,27 @@
           return;
         }
 
+        // Solicitar permiso de giroscopio en iOS 13+ dentro del gesto del usuario
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+          try { await DeviceOrientationEvent.requestPermission(); } catch (_) {}
+        }
+
         try {
           cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
           video.srcObject = cameraStream;
           video.classList.add('active');
+          isCameraAR = true;
+          baseAlpha = null;
+          baseBeta = null;
+          camYaw = 0;
+          camPitch = 0;
+          stage.classList.add('camera-ar');
           btn.textContent = t.arDemoMode;
+          // Fijar la Lente Solar al centro de la cámara
+          setLensPosition(50, 45);
+          updateIlluminatedZones();
+          window.addEventListener('deviceorientation', handleDeviceOrientation, true);
+          showToast(t.radarCamHint);
         } catch (_) {
           showToast(t.toastCamFail);
         }
@@ -3642,6 +3879,10 @@
       function stopCamera() {
         const video = document.getElementById('ar-video');
         const btn = document.getElementById('btn-toggle-cam');
+        const stage = document.getElementById('ar-stage');
+        window.removeEventListener('deviceorientation', handleDeviceOrientation, true);
+        isCameraAR = false;
+        stage.classList.remove('camera-ar');
         if (cameraStream) {
           cameraStream.getTracks().forEach((tr) => tr.stop());
           cameraStream = null;
@@ -3649,6 +3890,8 @@
         video.srcObject = null;
         video.classList.remove('active');
         btn.textContent = I18N[currentLang].arUseCam;
+        setLensPosition(50, 62);
+        updateIlluminatedZones();
       }
 
       /* ==========================================================
@@ -3705,12 +3948,25 @@
       arStageEl.addEventListener('pointerdown', (e) => {
         if (e.target.closest('button')) return;
         isDraggingLens = true;
+        lastDragX = e.clientX;
+        lastDragY = e.clientY;
         arStageEl.setPointerCapture(e.pointerId);
-        moveLensFromEvent(e);
+        if (!isCameraAR) moveLensFromEvent(e);
       });
       arStageEl.addEventListener('pointermove', (e) => {
         if (!isDraggingLens) return;
-        moveLensFromEvent(e);
+        if (isCameraAR) {
+          // Respaldo táctil en modo cámara si el dispositivo no envía giroscopio
+          const dx = e.clientX - lastDragX;
+          const dy = e.clientY - lastDragY;
+          lastDragX = e.clientX;
+          lastDragY = e.clientY;
+          camYaw = Math.max(-50, Math.min(50, camYaw - dx * 0.25));
+          camPitch = Math.max(-35, Math.min(35, camPitch + dy * 0.22));
+          evaluateLensProximity();
+        } else {
+          moveLensFromEvent(e);
+        }
       });
       arStageEl.addEventListener('pointerup', () => { isDraggingLens = false; });
       arStageEl.addEventListener('pointercancel', () => { isDraggingLens = false; });

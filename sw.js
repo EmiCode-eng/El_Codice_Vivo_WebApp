@@ -1,4 +1,4 @@
-const CACHE_NAME = 'codice-vivo-izamal-v1';
+const CACHE_NAME = 'codice-vivo-izamal-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
